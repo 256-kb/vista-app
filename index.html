@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vista — Votre médiathèque cinéma locale &amp; DLNA</title>
+  <meta name="description" content="Vista transforme votre PC ou disque externe en médiathèque cinéma locale style Apple TV+, avec serveur DLNA Orange TV, jaquettes automatiques, son MKV universel et mises à jour automatiques.">
+  <link rel="icon" type="image/png" href="logo.png">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: rgba(24, 24, 28, 0.78);
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-hover: rgba(255, 255, 255, 0.14);
+      --hairline: rgba(255, 255, 255, 0.10);
+      --hairline-strong: rgba(255, 255, 255, 0.18);
+      --text: #f5f5f7;
+      --muted: rgba(235, 235, 245, 0.64);
+      --dim: rgba(235, 235, 245, 0.42);
+      --cyan: #00d4e8;
+      --blue: #0a84ff;
+      --green: #30d158;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 65% 45% at 50% -8%, rgba(0, 212, 232, 0.22), transparent 65%),
+        radial-gradient(circle at 82% 28%, rgba(10, 132, 255, 0.12), transparent 42%),
+        linear-gradient(180deg, #05070b 0%, #000000 60%);
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(10, 10, 14, 0.72);
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      filter: drop-shadow(0 0 10px rgba(0, 212, 232, 0.45));
+      animation: spinSlow 14s linear infinite;
+    }
+    .brand span {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.22s var(--ease), background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-white {
+      background: #ffffff;
+      color: #000000;
+      box-shadow: 0 6px 26px rgba(255, 255, 255, 0.20);
+    }
+    .btn-white:hover {
+      background: #f2f2f7;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 32px rgba(255, 255, 255, 0.28);
+    }
+    .btn-glass {
+      background: var(--glass);
+      color: var(--text);
+      border-color: var(--hairline-strong);
+      backdrop-filter: blur(18px);
+    }
+    .btn-glass:hover { background: var(--glass-hover); }
+    .btn-sm { padding: 7px 16px; font-size: 13px; }
+
+    /* Hero */
+    .hero {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 84px 24px 56px;
+      text-align: center;
+      animation: fadeUp 0.7s var(--ease) both;
+    }
+    .hero-logo {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 24px;
+      display: block;
+      filter: drop-shadow(0 0 28px rgba(0, 212, 232, 0.50));
+      animation: spinSlow 18s linear infinite;
+    }
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(0, 212, 232, 0.12);
+      border: 1px solid rgba(0, 212, 232, 0.30);
+      color: #67e8f9;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(48, 209, 88, 0.8);
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(38px, 6vw, 64px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff 0%, #b8c2d0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      max-width: 660px;
+      margin: 0 auto 32px;
+      font-size: clamp(16px, 2vw, 19px);
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .hero-meta {
+      font-size: 12.5px;
+      color: var(--dim);
+    }
+
+    /* App Window Mockup */
+    .preview-wrap {
+      max-width: 1020px;
+      margin: 24px auto 80px;
+      padding: 0 24px;
+      animation: fadeUp 0.85s var(--ease) 0.12s both;
+    }
+    .window-frame {
+      border-radius: 22px;
+      background: rgba(18, 18, 22, 0.92);
+      border: 1px solid var(--hairline-strong);
+      box-shadow: 0 36px 100px rgba(0, 0, 0, 0.85), 0 0 80px rgba(0, 212, 232, 0.10);
+      overflow: hidden;
+    }
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .window-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .window-bar-left img { width: 18px; height: 18px; }
+    .pill-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(48, 209, 88, 0.14);
+      border: 1px solid rgba(48, 209, 88, 0.30);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .window-body {
+      padding: 24px;
+    }
+    .mock-hero {
+      border-radius: 16px;
+      padding: 28px;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0.88) 0%, rgba(0, 110, 140, 0.25) 100%),
+        radial-gradient(circle at 80% 30%, rgba(0, 212, 232, 0.28), #0d0f14 70%);
+      border: 1px solid var(--hairline);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .mock-eyebrow { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.12em; color: #67e8f9; font-weight: 700; margin-bottom: 4px; }
+    .mock-title { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 6px; }
+    .mock-sub { font-size: 13px; color: var(--muted); max-width: 440px; }
+    .mock-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+    .mock-poster {
+      aspect-ratio: 2 / 3;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(155deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    }
+    .mock-tag {
+      align-self: flex-start;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(10, 132, 255, 0.78);
+      color: #fff;
+    }
+    .mock-name { font-size: 12px; font-weight: 700; color: var(--text); }
+    .mock-year { font-size: 10.5px; color: var(--dim); }
+
+    /* Sections */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+    .section-head {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .section-head h2 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .section-head p {
+      margin: 0 auto;
+      max-width: 580px;
+      color: var(--muted);
+      font-size: 15.5px;
+    }
+
+    /* Bento Features */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .card {
+      border-radius: 20px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(20px);
+      transition: transform 0.28s var(--ease), border-color 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--hairline-strong);
+    }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      color: #fff;
+    }
+    .ic-cyan { background: linear-gradient(145deg, #00d4e8, #0088a8); }
+    .ic-blue { background: linear-gradient(145deg, #2997ff, #0a84ff); }
+    .ic-green { background: linear-gradient(145deg, #34c759, #248a3d); }
+    .ic-indigo { background: linear-gradient(145deg, #7d7aff, #5e5ce6); }
+    .ic-orange { background: linear-gradient(145deg, #ff9f0a, #ff6b00); }
+    .ic-pink { background: linear-gradient(145deg, #ff375f, #bf1b40); }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Guide Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .step {
+      border-radius: 18px;
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .step h4 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+    .step p { margin: 0; font-size: 13px; color: var(--muted); }
+
+    /* Bottom CTA */
+    .cta-box {
+      border-radius: 26px;
+      padding: 46px 28px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(0, 212, 232, 0.22), transparent 65%),
+        var(--surface);
+      border: 1px solid var(--hairline-strong);
+    }
+    .cta-box h2 { margin: 0 0 10px; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+    .cta-box p { margin: 0 auto 24px; max-width: 520px; color: var(--muted); }
+
+    footer {
+      border-top: 1px solid var(--hairline);
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--dim);
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 900px) {
+      .bento { grid-template-columns: 1fr 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .mock-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .bento, .steps { grid-template-columns: 1fr; }
+      .mock-grid { grid-template-columns: repeat(2, 1fr); }
+      .hero { padding-top: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <img src="logo.png" alt="Vista">
+        <span>Vista</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Fonctionnalités</a>
+        <a href="#guide">Guide rapide</a>
+        <a href="#download">Télécharger</a>
+      </nav>
+      <a id="navDownloadBtn" class="btn btn-white btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/Vista-Setup.exe">Télécharger</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img class="hero-logo" src="logo.png" alt="Vista">
+      <div class="version-pill">
+        <span class="dot"></span>
+        <span id="versionLabel">Windows 10 / 11 · Dernière version disponible</span>
+      </div>
+      <h1>Votre cinéma privé.<br>Partout.</h1>
+      <p class="hero-sub">
+        Vista transforme votre PC ou votre disque externe en médiathèque locale inspirée d’Apple TV+, avec jaquettes automatiques, serveur DLNA pour décodeur TV Orange et son MKV universel.
+      </p>
+      <div class="hero-cta">
+        <a id="setupDownloadBtn" class="btn btn-white" href="https://github.com/256-kb/vista-app/releases/latest/download/Vista-Setup.exe">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span>Télécharger l’installateur</span>
+        </a>
+        <a id="portableDownloadBtn" class="btn btn-glass" href="https://github.com/256-kb/vista-app/releases/latest/download/vista.exe">
+          <span>Version Portable (.exe)</span>
+        </a>
+      </div>
+      <div class="hero-meta">Gratuit · Sans compte · Sans droit administrateur · Mises à jour automatiques</div>
+    </section>
+
+    <div class="preview-wrap">
+      <div class="window-frame">
+        <div class="window-bar">
+          <div class="window-bar-left">
+            <img src="logo.png" alt="">
+            <span>Vista</span>
+            <span class="pill-live"><span class="dot"></span> DLNA · Orange TV</span>
+          </div>
+          <span>Bibliothèque · Séries · Téléchargements</span>
+        </div>
+        <div class="window-body">
+          <div class="mock-hero">
+            <div>
+              <div class="mock-eyebrow">À la une</div>
+              <div class="mock-title">Vos films &amp; séries, sublimés.</div>
+              <div class="mock-sub">Jaquettes HD, résumés et critiques presse récupérés automatiquement sans aucune clé API.</div>
+            </div>
+            <span class="btn btn-white btn-sm" style="pointer-events:none;">▶ Lecture instantanée</span>
+          </div>
+          <div class="mock-grid">
+            <div class="mock-poster">
+              <span class="mock-tag">2 VERSIONS</span>
+              <div><div class="mock-name">Films 4K &amp; HD</div><div class="mock-year">Doublons regroupés</div></div>
+            </div>
+            <div class="mock-poster">
+              <span class="mock-tag">SÉRIE · 10 ép.</span>
+              <div><div class="mock-name">Séries TV</div><div class="mock-year">Saisons &amp; épisodes</div></div>
+            </div>
+            <div class="mock-poster">
+              <span class="mock-tag">AAC AUTO</span>
+              <div><div class="mock-name">Son MKV</div><div class="mock-year">AC3 / DTS converti</div></div>
+            </div>
+            <div class="mock-poster">
+              <span class="mock-tag">DLNA</span>
+              <div><div class="mock-name">TV Orange UHD</div><div class="mock-year">Média Center auto</div></div>
+            </div>
+            <div class="mock-poster">
+              <span class="mock-tag">USB</span>
+              <div><div class="mock-name">Mode Portable</div><div class="mock-year">Emportez-le partout</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section id="features" class="section">
+      <div class="section-head">
+        <h2>Simple, fluide, complet.</h2>
+        <p>Pensé pour fonctionner immédiatement sur n’importe quel PC Windows, sans configuration compliquée.</p>
+      </div>
+      <div class="bento">
+        <article class="card">
+          <div class="card-icon ic-cyan">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
+          </div>
+          <h3>Serveur DLNA Orange TV</h3>
+          <p>Détecté automatiquement dans le Média Center du décodeur TV UHD Orange, avec vos vrais titres, vos jaquettes et les dossiers Films / Séries.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon ic-indigo">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2Z"/></svg>
+          </div>
+          <h3>Jaquettes &amp; critiques sans clé API</h3>
+          <p>Nettoyage automatique des noms de fichiers, récupération des affiches HD, résumés et critiques presse dès l’ajout de vos films.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon ic-blue">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          </div>
+          <h3>Séries &amp; doublons regroupés</h3>
+          <p>Tous les épisodes d’une série réunis sous une seule jaquette avec sélecteur de saisons, et plusieurs qualités d’un même film dans une seule fiche.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon ic-green">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </div>
+          <h3>Son MKV automatique</h3>
+          <p>Conversion audio AAC à la volée pour les pistes Dolby AC3/DTS sans ré-encoder la vidéo (quasi 0 % CPU), + ouverture directe dans VLC en 1 clic.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon ic-orange">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M6 13l2-7h8l2 7"/></svg>
+          </div>
+          <h3>100 % Portable (USB / Disque)</h3>
+          <p>Installez Vista sur votre disque dur externe ou clé USB depuis les Réglages (avec raccourci à la racine) et branchez-le sur n’importe quel PC.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon ic-pink">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </div>
+          <h3>Mises à jour automatiques</h3>
+          <p>Vista vous prévient dès qu’une nouvelle version sort et se met à jour en un clic tout en conservant toutes vos pochettes, sources et réglages.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="guide" class="section">
+      <div class="section-head">
+        <h2>Prêt en 30 secondes</h2>
+        <p>Aucune connaissance technique requise.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h4>Installez Vista</h4>
+          <p>Lancez <strong>Vista-Setup.exe</strong> (aucun droit admin) et choisissez <em>Installer sur ce PC</em> ou <em>Portable USB</em>.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h4>Choisissez vos dossiers</h4>
+          <p>Dans <strong>Réglages</strong>, sélectionnez vos dossiers de films/séries ou liez vos fichiers <strong>sans rien copier</strong>.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h4>Profitez sur PC ou TV</h4>
+          <p>Regardez directement dans Vista ou ouvrez le <strong>Média Center</strong> de votre décodeur TV Orange.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <h4>Emportez-le partout</h4>
+          <p>Utilisez <em>Installation Portable</em> pour cloner Vista sur un disque externe avec ou sans vos réglages.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="section">
+      <div class="cta-box">
+        <h2>Prêt à essayer Vista ?</h2>
+        <p>Téléchargez la dernière version officielle pour Windows 10 et Windows 11 (64-bit).</p>
+        <div class="hero-cta" style="margin-bottom:0;">
+          <a id="ctaSetupBtn" class="btn btn-white" href="https://github.com/256-kb/vista-app/releases/latest/download/Vista-Setup.exe">Télécharger Vista-Setup.exe</a>
+          <a id="ctaPortableBtn" class="btn btn-glass" href="https://github.com/256-kb/vista-app/releases/latest/download/vista.exe">Télécharger vista.exe (Portable)</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Vista · Application Windows 64-bit · Toutes vos données restent 100 % locales sur votre PC.
+  </footer>
+
+  <script>
+    fetch("https://api.github.com/repos/256-kb/vista-app/releases/latest")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rel) => {
+        if (!rel || !rel.tag_name) return;
+        document.getElementById("versionLabel").textContent =
+          "Vista " + rel.tag_name + " · Windows 10 / 11 (64-bit)";
+        const assets = Array.isArray(rel.assets) ? rel.assets : [];
+        const setup = assets.find((a) => a.name.toLowerCase() === "vista-setup.exe");
+        const exe = assets.find((a) => a.name.toLowerCase() === "vista.exe");
+        if (setup && setup.browser_download_url) {
+          ["navDownloadBtn", "setupDownloadBtn", "ctaSetupBtn"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.href = setup.browser_download_url;
+          });
+        }
+        if (exe && exe.browser_download_url) {
+          ["portableDownloadBtn", "ctaPortableBtn"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.href = exe.browser_download_url;
+          });
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
