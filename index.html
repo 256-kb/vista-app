@@ -639,7 +639,7 @@
       </a>
       <nav class="nav-links">
         <a href="#features">Avantages</a>
-        <a href="#server">Linux &amp; Commandes</a>
+        <a href="#server">Docker &amp; Linux</a>
         <a href="#updates">Mises à jour</a>
         <a href="#guide">Guide</a>
       </nav>
@@ -652,11 +652,11 @@
       <img class="hero-logo" src="logo.png" alt="Vista">
       <div class="version-pill">
         <span class="dot"></span>
-        <span id="versionLabel">Windows 10 / 11 &amp; Linux Debian · Dernière version disponible</span>
+        <span id="versionLabel">Windows 10 / 11 · Docker &amp; Linux · Dernière version disponible</span>
       </div>
       <h1>Votre cinéma privé.<br>Partout.</h1>
       <p class="hero-sub">
-        Vista transforme votre PC Windows, votre disque externe ou votre serveur Linux Debian en médiathèque locale haute définition, avec Upscale 4K sur GPU, serveur DLNA Orange TV / Smart TV, jaquettes automatiques et mode serveur continu.
+        Vista transforme votre PC Windows, votre disque externe ou votre serveur Linux (Docker / CasaOS / Debian) en médiathèque locale haute définition, avec Upscale 4K sur GPU, serveur DLNA Orange TV / Smart TV, jaquettes automatiques et accès distant.
       </p>
       <div class="hero-cta">
         <a id="setupDownloadBtn" class="btn btn-white" href="https://github.com/256-kb/vista-app/releases/latest/download/Vista-Setup.exe">
@@ -667,7 +667,7 @@
           <span>Portable (.exe)</span>
         </a>
         <a class="btn btn-glass" href="#server">
-          <span>Serveur Linux (Debian)</span>
+          <span>Docker &amp; Serveur Linux</span>
         </a>
       </div>
       <div class="hero-meta">Gratuit · Sans compte · Sans abonnement · 100 % local · Mises à jour automatiques</div>
@@ -812,8 +812,8 @@
 
     <section id="server" class="section">
       <div class="section-head">
-        <h2>Serveur Linux (Debian / Ubuntu) &amp; Commandes</h2>
-        <p>Installez Vista en service continu sur un serveur Linux en une seule commande, ou pilotez-le depuis le terminal.</p>
+        <h2>Serveur Linux (Docker / CasaOS / Debian) &amp; Commandes</h2>
+        <p>Déployez Vista en conteneur Docker (avec intégration native CasaOS) ou en service systemd en une seule commande.</p>
       </div>
       <div class="cmd-grid">
         <div class="cmd-card">
@@ -831,18 +831,19 @@
         </div>
 
         <div class="cmd-card">
-          <h3>Commandes utiles (Linux &amp; Windows)</h3>
-          <p>Gestion du service continu et options de lancement en ligne de commande :</p>
+          <h3>Commandes utiles (Docker, Linux &amp; Windows)</h3>
+          <p>Gestion du conteneur Docker, du service systemd et options CLI :</p>
           <ul class="cmd-list">
-            <li><code>sudo systemctl status vista</code> — Vérifier l’état du serveur Linux</li>
-            <li><code>sudo systemctl restart vista</code> — Redémarrer le service Vista</li>
-            <li><code>sudo journalctl -u vista -f</code> — Voir les logs en direct</li>
+            <li><code>docker logs -f vista</code> — Voir les logs du conteneur Docker en direct</li>
+            <li><code>docker restart vista</code> — Redémarrer le conteneur Vista</li>
+            <li><code>sudo systemctl status vista</code> — Vérifier le service systemd (hors Docker)</li>
             <li><code>vista --headless</code> — Lancer uniquement le serveur (sans fenêtre)</li>
             <li><code>vista --port 8090</code> — Changer le port d’écoute HTTP</li>
-            <li><code>F11</code> — Basculer le mode plein écran natif dans l’application</li>
+            <li><code>F11</code> — Basculer le mode plein écran natif sur Windows</li>
           </ul>
-          <div style="margin-top:4px;">
-            <a id="linuxDownloadBtn" class="btn btn-glass btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-amd64">Télécharger vista-linux-amd64</a>
+          <div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;">
+            <a id="linuxDownloadBtn" class="btn btn-glass btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-amd64">vista-linux-amd64</a>
+            <a id="linuxArmDownloadBtn" class="btn btn-glass btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-arm64">vista-linux-arm64</a>
           </div>
         </div>
       </div>
@@ -856,7 +857,17 @@
       <div id="changelogList" class="changelog">
         <article class="release-item">
           <div class="release-head">
-            <div class="release-tag">Vista v1.0.9 <span class="release-badge">Dernière version</span></div>
+            <div class="release-tag">Vista v1.2.0 <span class="release-badge">Dernière version</span></div>
+            <span class="release-date">Docker, CasaOS &amp; ARM64</span>
+          </div>
+          <ul class="release-notes">
+            <li>Déploiement Docker en une commande (<code>install-docker.sh</code>) avec détection et intégration native <strong>CasaOS</strong> (icône + port 8080), FFmpeg, Python 3 et gestion <code>PUID</code>/<code>PGID</code>.</li>
+            <li>Support multi-architecture Linux <code>amd64</code> &amp; <code>arm64</code>, endpoint <code>/healthz</code> et variables d’environnement <code>VISTA_*</code>.</li>
+          </ul>
+        </article>
+        <article class="release-item">
+          <div class="release-head">
+            <div class="release-tag">Vista v1.0.9</div>
             <span class="release-date">Linux &amp; Mode Serveur</span>
           </div>
           <ul class="release-notes">
@@ -914,7 +925,7 @@
         <div class="step">
           <div class="step-num">1</div>
           <h4>Installez Vista</h4>
-          <p>Lancez <strong>Vista-Setup.exe</strong> sur Windows, ou exécutez la commande <code>install-linux.sh</code> sur votre serveur Debian.</p>
+          <p>Lancez <strong>Vista-Setup.exe</strong> sur Windows, ou exécutez <code>install-docker.sh</code> sur votre serveur Linux / CasaOS.</p>
         </div>
         <div class="step">
           <div class="step-num">2</div>
@@ -948,7 +959,7 @@
   </main>
 
   <footer>
-    Vista · Application Windows 64-bit &amp; Serveur Linux Debian · Toutes vos données restent 100 % locales.
+    Vista · Windows 64-bit · Docker / CasaOS &amp; Linux (amd64 / arm64) · Toutes vos données restent 100 % locales.
   </footer>
 
   <div id="remoteViewport" class="remote-viewport" aria-hidden="true">
@@ -1030,11 +1041,12 @@
         const latest = releases[0];
         if (latest && latest.tag_name) {
           document.getElementById("versionLabel").textContent =
-            "Vista " + latest.tag_name + " · Windows 10 / 11 & Linux Debian (64-bit)";
+            "Vista " + latest.tag_name + " · Windows 10 / 11 · Docker & Linux (amd64 / arm64)";
           const assets = Array.isArray(latest.assets) ? latest.assets : [];
           const setup = assets.find((a) => a.name.toLowerCase() === "vista-setup.exe");
           const exe = assets.find((a) => a.name.toLowerCase() === "vista.exe");
           const linux = assets.find((a) => a.name.toLowerCase() === "vista-linux-amd64");
+          const linuxArm = assets.find((a) => a.name.toLowerCase() === "vista-linux-arm64");
           if (setup && setup.browser_download_url) {
             ["navDownloadBtn", "setupDownloadBtn", "ctaSetupBtn"].forEach((id) => {
               const el = document.getElementById(id);
@@ -1052,6 +1064,10 @@
               const el = document.getElementById(id);
               if (el) el.href = linux.browser_download_url;
             });
+          }
+          if (linuxArm && linuxArm.browser_download_url) {
+            const el = document.getElementById("linuxArmDownloadBtn");
+            if (el) el.href = linuxArm.browser_download_url;
           }
         }
 
