@@ -141,7 +141,12 @@ VISTA_TMDB_API_KEY=
 EOF
 fi
 
-cat > "$STACK_DIR/docker-compose.yml" <<'EOF'
+# Charge .env pour injecter les chemins reels dans docker-compose.yml (compatible CasaOS app-management)
+set -a
+. "$STACK_DIR/.env"
+set +a
+
+cat > "$STACK_DIR/docker-compose.yml" <<EOF
 name: vista
 services:
   vista:
@@ -162,18 +167,25 @@ services:
       - VISTA_DLNA_HOST=${VISTA_DLNA_HOST:-}
       - VISTA_TMDB_API_KEY=${VISTA_TMDB_API_KEY:-}
     volumes:
-      - ${DATA_PATH:-./data}:/data
-      - ${MEDIA_PATH:-./media}:/media
-      - ${DOWNLOADS_PATH:-./downloads}:/downloads
-    x-casaos:
-      icon: https://raw.githubusercontent.com/256-kb/vista-app/main/logo.png
-      title:
-        en_us: Vista
-      tagline:
-        fr_fr: Mediatheque locale type Apple TV+, DLNA et BitTorrent
-      port_map: "8080"
-      scheme: http
-      index: /
+      - ${DATA_PATH:-$DEFAULT_DATA}:/data
+      - ${MEDIA_PATH:-$DEFAULT_MEDIA}:/media
+      - ${DOWNLOADS_PATH:-$DEFAULT_DOWNLOADS}:/downloads
+x-casaos:
+  architectures:
+    - amd64
+    - arm64
+  main: vista
+  author: 256-kb
+  category: Media
+  icon: https://raw.githubusercontent.com/256-kb/vista-app/main/logo.png
+  title:
+    en_us: Vista
+  tagline:
+    en_us: Local Apple TV+ style media library, DLNA & BitTorrent
+    fr_fr: Mediatheque locale type Apple TV+, DLNA et BitTorrent
+  port_map: "${VISTA_PORT:-8080}"
+  scheme: http
+  index: /
 EOF
 
 # Stop native systemd service if previously installed on the same port
@@ -186,7 +198,18 @@ fi
 echo "[Vista] Construction et demarrage du conteneur Docker Vista..."
 cd "$STACK_DIR"
 docker compose build --build-arg "VISTA_ARCH=${ARCH}" --build-arg "CACHE_BUST=$(date +%s)"
-docker compose up -d
+
+if command -v casaos-cli >/dev/null 2>&1; then
+  echo "[Vista] Enregistrement natif dans CasaOS (icone + port 8080)..."
+  docker compose down >/dev/null 2>&1 || true
+  casaos-cli app-management uninstall vista >/dev/null 2>&1 || true
+  if ! casaos-cli app-management install -f "$STACK_DIR/docker-compose.yml"; then
+    echo "[Vista] Fallback demarrage docker compose..."
+    docker compose up -d
+  fi
+else
+  docker compose up -d
+fi
 
 LAN_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 [ -z "$LAN_IP" ] && LAN_IP="localhost"
