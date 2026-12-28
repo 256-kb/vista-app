@@ -1,0 +1,35 @@
+# Created using Winget manifest specification
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: 256-kb.Vista
+PackageVersion: 1.3.3
+PackageLocale: en-US
+Publisher: 256-kb
+PublisherUrl: https://256kb.xyz/vista-app/
+PublisherSupportUrl: https://github.com/256-kb/vista-app/issues
+PackageName: Vista
+PackageUrl: https://256kb.xyz/vista-app/
+License: Proprietary
+LicenseUrl: https://github.com/256-kb/vista-app
+ShortDescription: Local Apple TV+ style media library with DLNA server, BitTorrent client and 4K GPU upscaling.
+Description: >-
+  Vista turns your Windows PC or external drive into a private, Apple TV+ style local media library
+  with automatic cover art scraping, a DLNA/UPnP server for Smart TVs and Orange TV UHD, an integrated
+  BitTorrent client, GPU 4K upscaling, remote access, and automatic updates.
+Tags:
+  - media
+  - media-server
+  - dlna
+  - upnp
+  - movies
+  - series
+  - bittorrent
+  - streaming
+ReleaseNotes: >-
+  - Bcrypt admin authentication with first-run setup wizard on Linux/Docker/NAS, signed HttpOnly sessions, and anti-brute-force protection
+  - Permanently removed pre-bundled sources.json (zero pre-configured third-party sources)
+  - Secure-by-default network client access (disabled) and Docker filesystem sandbox (/media, /downloads, /data)
+  - Published SHA256SUMS.txt verified automatically by Docker and Linux install scripts
+ReleaseNotesUrl: https://github.com/256-kb/vista-app/releases/tag/v1.3.3
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

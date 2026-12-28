@@ -68,7 +68,15 @@ VISTA_DLNA_ENABLED=true
 VISTA_DLNA_NAME=Vista
 VISTA_DLNA_HOST=
 VISTA_TMDB_API_KEY=
+# Securite (recommande sur NAS / serveur reseau)
+# Mot de passe admin initial (hashe en bcrypt au 1er demarrage; sinon assistant web a la 1ere visite)
+VISTA_ADMIN_PASSWORD=
+# Acces des clients Vista par IP : disabled (defaut prive), read (lecture seule), readwrite
+VISTA_CLIENT_ACCESS=disabled
 EOF
+else
+  grep -q '^VISTA_ADMIN_PASSWORD=' "$STACK_DIR/.env" || printf '\nVISTA_ADMIN_PASSWORD=\n' >> "$STACK_DIR/.env"
+  grep -q '^VISTA_CLIENT_ACCESS=' "$STACK_DIR/.env" || printf 'VISTA_CLIENT_ACCESS=disabled\n' >> "$STACK_DIR/.env"
 fi
 
 set -a
@@ -78,10 +86,42 @@ set +a
 BIN_DIR="${DATA_PATH:-$DEFAULT_DATA}/bin"
 mkdir -p "$BIN_DIR"
 
-echo "[Vista] Telechargement de la derniere version de vista-linux-${ARCH}..."
-curl -fsSL "https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-${ARCH}" -o "$BIN_DIR/vista.new"
-chmod +x "$BIN_DIR/vista.new"
-mv -f "$BIN_DIR/vista.new" "$BIN_DIR/vista"
+RELEASE_BASE="https://github.com/256-kb/vista-app/releases/latest/download"
+BIN_NAME="vista-linux-${ARCH}"
+TMP_BIN="$BIN_DIR/vista.new"
+TMP_SUMS="$BIN_DIR/SHA256SUMS.txt"
+trap 'rm -f "$TMP_BIN" "$TMP_SUMS"' EXIT
+
+echo "[Vista] Telechargement de la derniere version de ${BIN_NAME}..."
+curl -fsSL "${RELEASE_BASE}/${BIN_NAME}" -o "$TMP_BIN"
+
+echo "[Vista] Verification de l'integrite cryptographique (SHA-256)..."
+curl -fsSL "${RELEASE_BASE}/SHA256SUMS.txt" -o "$TMP_SUMS"
+EXPECTED_SHA="$(tr -d '\r' < "$TMP_SUMS" | awk -v f="$BIN_NAME" '$2 == f {print tolower($1); exit}')"
+if [ -z "$EXPECTED_SHA" ]; then
+  echo "[Vista] ERREUR : empreinte SHA-256 introuvable pour ${BIN_NAME} dans SHA256SUMS.txt."
+  exit 1
+fi
+if command -v sha256sum >/dev/null 2>&1; then
+  ACTUAL_SHA="$(sha256sum "$TMP_BIN" | awk '{print tolower($1)}')"
+elif command -v shasum >/dev/null 2>&1; then
+  ACTUAL_SHA="$(shasum -a 256 "$TMP_BIN" | awk '{print tolower($1)}')"
+else
+  echo "[Vista] ERREUR : sha256sum ou shasum est requis pour verifier l'integrite du binaire."
+  exit 1
+fi
+if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+  echo "[Vista] ERREUR : verification SHA-256 echouee !"
+  echo "  Attendu : $EXPECTED_SHA"
+  echo "  Recu    : $ACTUAL_SHA"
+  exit 1
+fi
+echo "[Vista] Empreinte SHA-256 verifiee (${ACTUAL_SHA:0:16}...)."
+
+chmod +x "$TMP_BIN"
+mv -f "$TMP_BIN" "$BIN_DIR/vista"
+rm -f "$TMP_SUMS"
+trap - EXIT
 
 # Construit l'image runtime Debian (ffmpeg, python3, ca-certificates, gosu) UNE SEULE FOIS.
 # Les mises a jour suivantes ne relancent plus jamais apt-get ni docker build !
@@ -172,6 +212,8 @@ services:
       - VISTA_DLNA_NAME=${VISTA_DLNA_NAME:-Vista}
       - VISTA_DLNA_HOST=${VISTA_DLNA_HOST:-}
       - VISTA_TMDB_API_KEY=${VISTA_TMDB_API_KEY:-}
+      - VISTA_ADMIN_PASSWORD=${VISTA_ADMIN_PASSWORD:-}
+      - VISTA_CLIENT_ACCESS=${VISTA_CLIENT_ACCESS:-disabled}
     volumes:
       - ${DATA_PATH:-$DEFAULT_DATA}:/data
       - ${MEDIA_PATH:-$DEFAULT_MEDIA}:/media
@@ -227,6 +269,7 @@ echo "===================================================="
 echo "  Vista est a jour et actif en conteneur Docker !"
 echo "  Interface web : http://${LAN_IP}:${VISTA_PORT:-8080}"
 echo "  Configuration : $STACK_DIR/.env"
+echo "  Securite      : assistant mot de passe au 1er acces"
 echo "  Logs          : docker logs -f vista"
 echo "  Mise a jour   : relancez cette commande (~2 sec !)"
 echo "===================================================="

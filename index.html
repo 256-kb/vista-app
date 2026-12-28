@@ -799,6 +799,7 @@
       <nav class="nav-links">
         <a href="#features">Avantages</a>
         <a href="#server">Docker &amp; Linux</a>
+        <a href="#security">Sécurité</a>
         <a href="#updates">Mises à jour</a>
         <a href="#guide">Guide</a>
       </nav>
@@ -993,7 +994,7 @@
 
           <div class="server-panel active" data-panel="docker">
             <p class="server-panel-desc">
-              Installe Vista en conteneur Docker isolé (<strong>amd64 &amp; arm64</strong>) avec intégration native <strong>CasaOS</strong> (icône + port 8080), FFmpeg, Python 3, healthcheck et DLNA réseau local. Relancez simplement la même commande pour mettre à jour.
+              Installe Vista en conteneur Docker isolé (<strong>amd64 &amp; arm64</strong>) avec intégration native <strong>CasaOS</strong> (icône + port 8080), FFmpeg, Python 3, vérification <strong>SHA-256</strong>, sandbox dossiers et assistant mot de passe au premier démarrage. Relancez simplement la même commande pour mettre à jour en 2 secondes.
             </p>
             <div class="code-box">
               <span class="code-prompt">$</span>
@@ -1002,17 +1003,17 @@
             </div>
             <div class="server-pills">
               <span class="server-pill">amd64 &amp; arm64</span>
-              <span class="server-pill">CasaOS natif</span>
-              <span class="server-pill">FFmpeg + Python 3 inclus</span>
-              <span class="server-pill">DLNA / SSDP (host)</span>
-              <span class="server-pill">Healthcheck /healthz</span>
-              <span class="server-pill">PUID / PGID</span>
+              <span class="server-pill">CasaOS &amp; OMV</span>
+              <span class="server-pill">SHA-256 vérifié</span>
+              <span class="server-pill">Mot de passe bcrypt</span>
+              <span class="server-pill">Sandbox /media /data</span>
+              <span class="server-pill">PUID / PGID non-root</span>
             </div>
           </div>
 
           <div class="server-panel" data-panel="systemd">
             <p class="server-panel-desc">
-              Installation native sans Docker sur Debian / Ubuntu 64-bit : télécharge <code>vista-linux-amd64</code> dans <code>/opt/vista</code> et configure un service continu <code>systemd</code> sur le port 8080.
+              Installation native sans Docker sur Debian / Ubuntu (<strong>amd64 &amp; arm64</strong>) : télécharge le binaire, vérifie son empreinte <strong>SHA-256</strong> dans <code>/opt/vista</code> et configure un service continu <code>systemd</code> sur le port 8080.
             </p>
             <div class="code-box">
               <span class="code-prompt">$</span>
@@ -1021,8 +1022,9 @@
             </div>
             <div class="server-pills">
               <span class="server-pill">Service systemd continu</span>
+              <span class="server-pill">amd64 &amp; arm64</span>
+              <span class="server-pill">SHA-256 vérifié</span>
               <span class="server-pill">Sans Docker</span>
-              <span class="server-pill">Debian / Ubuntu x86_64</span>
             </div>
           </div>
 
@@ -1056,7 +1058,7 @@
           </div>
 
           <div class="cmd-card">
-            <h3>Binaires directs (Linux &amp; Windows)</h3>
+            <h3>Binaires directs &amp; empreintes</h3>
             <div class="dl-list">
               <div class="dl-row">
                 <div class="dl-info">
@@ -1079,9 +1081,48 @@
                 </div>
                 <a class="btn btn-glass btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/vista.exe">Télécharger</a>
               </div>
+              <div class="dl-row">
+                <div class="dl-info">
+                  <strong>Empreintes SHA-256 (SHA256SUMS.txt)</strong>
+                  <span>Vérification cryptographique des 4 binaires</span>
+                </div>
+                <a id="sha256DownloadBtn" class="btn btn-glass btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/SHA256SUMS.txt">Vérifier</a>
+              </div>
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section id="security" class="section">
+      <div class="section-head">
+        <h2>Sécurité par défaut pour NAS &amp; Docker</h2>
+        <p>Conçu pour tourner sereinement sur OpenMediaVault, CasaOS, Debian ou votre PC domestique : zéro source tierce, accès protégé et intégrité vérifiée.</p>
+      </div>
+      <div class="bento">
+        <article class="card">
+          <div class="card-icon ic-blue">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <h3>Mot de passe admin bcrypt &amp; 1er démarrage</h3>
+          <p>Assistant de création de mot de passe dès la première ouverture sur Linux/Docker/NAS (ou via <code>VISTA_ADMIN_PASSWORD</code>), sessions <code>HttpOnly</code> signées HMAC-SHA256 et anti-brute-force (10 essais / 5 min).</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon ic-green">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>0 source pré-embarquée &amp; privé par défaut</h3>
+          <p>Aucun fichier <code>sources.json</code> ni indexeur tiers inclus. L’accès des clients Vista par IP est désactivé par défaut (<code>VISTA_CLIENT_ACCESS=disabled</code>) avec suivi temps réel des adresses IP connectées.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon ic-cyan">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </div>
+          <h3>Sandbox Docker &amp; SHA-256 vérifié</h3>
+          <p>Exécution non-root (<code>PUID</code>/<code>PGID</code>), explorateur de fichiers confiné à <code>/media</code>, <code>/downloads</code> et <code>/data</code>, et contrôle automatique de <code>SHA256SUMS.txt</code> à chaque installation. <a href="https://github.com/256-kb/vista-app/blob/main/SECURITY.md" style="color:#67e8f9;text-decoration:none;font-weight:600;">Lire SECURITY.md →</a></p>
+        </article>
       </div>
     </section>
 
@@ -1093,60 +1134,49 @@
       <div id="changelogList" class="changelog">
         <article class="release-item">
           <div class="release-head">
-            <div class="release-tag">Vista v1.2.0 <span class="release-badge">Dernière version</span></div>
+            <div class="release-tag">Vista v1.3.3 <span class="release-badge">Dernière version</span></div>
+            <span class="release-date">Sécurité NAS / Docker &amp; SHA-256</span>
+          </div>
+          <ul class="release-notes">
+            <li>Authentification administrateur <strong>bcrypt</strong> avec assistant de premier démarrage sur Linux / Docker / NAS, cookies <code>HttpOnly</code> signés HMAC-SHA256, protection anti-brute-force et variable <code>VISTA_ADMIN_PASSWORD</code>.</li>
+            <li>Suppression définitive de <code>sources.json</code> (0 source pré-embarquée), mode réseau <code>disabled</code> par défaut, sandbox Docker sur <code>/media</code>, <code>/downloads</code> et <code>/data</code>, et publication de <code>SHA256SUMS.txt</code> vérifié automatiquement par les installateurs.</li>
+          </ul>
+        </article>
+        <article class="release-item">
+          <div class="release-head">
+            <div class="release-tag">Vista v1.3.2</div>
+            <span class="release-date">Durée réelle &amp; seek complet Audio AAC</span>
+          </div>
+          <ul class="release-notes">
+            <li>Affichage de la vraie durée totale des films MKV en mode Audio AAC (<code>/api/movies/{id}/probe</code>), seek libre partout dans la barre de lecture et conservation de la position au changement de piste audio.</li>
+          </ul>
+        </article>
+        <article class="release-item">
+          <div class="release-head">
+            <div class="release-tag">Vista v1.3.1</div>
+            <span class="release-date">Suivi des IPs connectées en temps réel</span>
+          </div>
+          <ul class="release-notes">
+            <li>Liste en direct des clients connectés (IP réelle, mode Client Vista / Tunnel / DLNA / Navigateur, appareil et activité) rafraîchie automatiquement dans les Réglages.</li>
+          </ul>
+        </article>
+        <article class="release-item">
+          <div class="release-head">
+            <div class="release-tag">Vista v1.3.0</div>
+            <span class="release-date">Connexion Client → Serveur par IP</span>
+          </div>
+          <ul class="release-notes">
+            <li>Connexion directe à un serveur Vista distant par adresse IP depuis les Réglages et gestion granulaire des permissions réseau (Désactivé, Lecture seule, Lecture/Écriture).</li>
+          </ul>
+        </article>
+        <article class="release-item">
+          <div class="release-head">
+            <div class="release-tag">Vista v1.2.0</div>
             <span class="release-date">Docker, CasaOS &amp; ARM64</span>
           </div>
           <ul class="release-notes">
             <li>Déploiement Docker en une commande (<code>install-docker.sh</code>) avec détection et intégration native <strong>CasaOS</strong> (icône + port 8080), FFmpeg, Python 3 et gestion <code>PUID</code>/<code>PGID</code>.</li>
             <li>Support multi-architecture Linux <code>amd64</code> &amp; <code>arm64</code>, endpoint <code>/healthz</code> et variables d’environnement <code>VISTA_*</code>.</li>
-          </ul>
-        </article>
-        <article class="release-item">
-          <div class="release-head">
-            <div class="release-tag">Vista v1.0.9</div>
-            <span class="release-date">Linux &amp; Mode Serveur</span>
-          </div>
-          <ul class="release-notes">
-            <li>Support complet serveur Linux Debian / Ubuntu (<code>vista-linux-amd64</code> + installateur <code>install-linux.sh</code>).</li>
-            <li>Nouveau paramètre <strong>Mode Serveur continu</strong> dans les Réglages (démarrage automatique Windows et systemd Linux).</li>
-          </ul>
-        </article>
-        <article class="release-item">
-          <div class="release-head">
-            <div class="release-tag">Vista v1.0.8</div>
-            <span class="release-date">Acteurs &amp; Réalisateurs</span>
-          </div>
-          <ul class="release-notes">
-            <li>Extraction automatique des acteurs principaux et des réalisateurs (sans clé API) + rattrapage automatique sur les films existants.</li>
-            <li>Section <strong>Distribution</strong> avec badges cliquables dans chaque fiche et recherche par acteur ou réalisateur.</li>
-          </ul>
-        </article>
-        <article class="release-item">
-          <div class="release-head">
-            <div class="release-tag">Vista v1.0.7</div>
-            <span class="release-date">Rendu natif 4K HiDPI</span>
-          </div>
-          <ul class="release-notes">
-            <li>Activation du mode Windows Per-Monitor V2 DPI Awareness pour une netteté native en 4K (3840×2160) sans flou de mise à l’échelle.</li>
-          </ul>
-        </article>
-        <article class="release-item">
-          <div class="release-head">
-            <div class="release-tag">Vista v1.0.6</div>
-            <span class="release-date">Plein écran natif F11</span>
-          </div>
-          <ul class="release-notes">
-            <li>Vrai mode plein écran sans bordure (touche <code>F11</code>, bouton Plein écran ou double-clic), masquant la barre de titre et la barre des tâches Windows.</li>
-          </ul>
-        </article>
-        <article class="release-item">
-          <div class="release-head">
-            <div class="release-tag">Vista v1.0.5</div>
-            <span class="release-date">Upscale 4K GPU &amp; Scan 6× plus rapide</span>
-          </div>
-          <ul class="release-notes">
-            <li>Panneau <strong>Upscale &amp; Fluidité</strong> dans le lecteur : filtre Catmull-Rom 16-taps jusqu’en 4K, 60/120 FPS, netteté, débruitage, comparaison Avant/Après et barre de lecture personnalisée.</li>
-            <li>Scan parallèle multi-workers (~6× plus rapide) et suppression complète de toute source tierce pré-embarquée.</li>
           </ul>
         </article>
       </div>
@@ -1298,6 +1328,7 @@
           const exe = assets.find((a) => a.name.toLowerCase() === "vista.exe");
           const linux = assets.find((a) => a.name.toLowerCase() === "vista-linux-amd64");
           const linuxArm = assets.find((a) => a.name.toLowerCase() === "vista-linux-arm64");
+          const sha256 = assets.find((a) => a.name.toLowerCase() === "sha256sums.txt");
           if (setup && setup.browser_download_url) {
             ["navDownloadBtn", "setupDownloadBtn", "ctaSetupBtn"].forEach((id) => {
               const el = document.getElementById(id);
@@ -1319,6 +1350,10 @@
           if (linuxArm && linuxArm.browser_download_url) {
             const el = document.getElementById("linuxArmDownloadBtn");
             if (el) el.href = linuxArm.browser_download_url;
+          }
+          if (sha256 && sha256.browser_download_url) {
+            const el = document.getElementById("sha256DownloadBtn");
+            if (el) el.href = sha256.browser_download_url;
           }
         }
 
