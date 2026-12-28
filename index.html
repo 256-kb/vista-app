@@ -260,6 +260,25 @@
     .remote-msg.err { color: #ff6961; }
     .remote-msg.ok { color: var(--green); }
 
+    /* Fullscreen embedded remote Vista viewport (keeps 256kb.xyz/vista-app URL clean) */
+    .remote-viewport {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #000;
+      display: none;
+    }
+    .remote-viewport.open {
+      display: block;
+    }
+    .remote-viewport iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+
     /* App Window Mockup */
     .preview-wrap {
       max-width: 1020px;
@@ -932,6 +951,10 @@
     Vista · Application Windows 64-bit &amp; Serveur Linux Debian · Toutes vos données restent 100 % locales.
   </footer>
 
+  <div id="remoteViewport" class="remote-viewport" aria-hidden="true">
+    <iframe id="remoteFrame" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>
+  </div>
+
   <script>
     const RELAY_URL = "https://vista-relay.nino-chevalier.workers.dev";
 
@@ -954,8 +977,14 @@
           throw new Error(data.error || "Aucun serveur Vista actif pour ce code.");
         }
         msgEl.className = "remote-msg ok";
-        msgEl.textContent = "Serveur « " + (data.name || "Vista") + " » trouvé — ouverture…";
-        window.location.href = data.url;
+        msgEl.textContent = "Serveur « " + (data.name || "Vista") + " » connecté — chargement…";
+        history.replaceState(null, "", "#code=" + clean);
+        const vp = document.getElementById("remoteViewport");
+        const frame = document.getElementById("remoteFrame");
+        frame.src = data.url;
+        vp.classList.add("open");
+        vp.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
       } catch (err) {
         msgEl.className = "remote-msg err";
         msgEl.textContent = err.message || "Connexion impossible.";
