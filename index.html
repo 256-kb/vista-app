@@ -439,77 +439,236 @@
       line-height: 1.55;
     }
 
-    /* Commands & Linux Server */
-    .cmd-grid {
+    /* Commands & Linux Server — Apple-style Bento + Segmented Tabs */
+    .server-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .server-hero-card {
+      border-radius: 24px;
+      padding: 26px 28px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+      border: 1px solid var(--hairline-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .server-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .server-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid var(--hairline);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .server-tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .server-tab:hover { color: var(--text); }
+    .server-tab.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .server-tab-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.32);
+    }
+    .server-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .server-panel.active { display: flex; }
+    .server-panel-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .code-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-radius: 14px;
+      background: rgba(5, 8, 15, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 15px 92px 15px 18px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 13px;
+      color: #a5f3fc;
+      overflow-x: auto;
+      white-space: nowrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .code-prompt {
+      color: rgba(148, 163, 184, 0.65);
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.20); }
+    .server-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .server-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(241, 245, 249, 0.85);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--hairline);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .server-bento {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
     .cmd-card {
       border-radius: 20px;
-      padding: 24px;
+      padding: 22px 24px;
       background: var(--surface);
       border: 1px solid var(--hairline);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+      min-width: 0;
     }
     .cmd-card h3 {
       margin: 0;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
+      letter-spacing: -0.01em;
     }
     .cmd-card p {
       margin: 0;
       font-size: 13.5px;
       color: var(--muted);
     }
-    .code-box {
-      position: relative;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.58);
-      border: 1px solid var(--hairline-strong);
-      padding: 13px 78px 13px 14px;
-      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-      font-size: 12.5px;
-      color: #a5f3fc;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-    .copy-btn {
-      position: absolute;
-      top: 50%;
-      right: 8px;
-      transform: translateY(-50%);
-      border: 1px solid var(--hairline-strong);
-      background: rgba(255, 255, 255, 0.10);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-    .copy-btn:hover { background: rgba(255, 255, 255, 0.20); }
     .cmd-list {
       margin: 0;
       padding: 0;
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       font-size: 13px;
       color: var(--muted);
     }
-    .cmd-list code {
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .cmd-row code {
       font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
       font-size: 12px;
       color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 2px 7px;
-      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.42);
+      padding: 4px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cmd-row span {
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .dl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .dl-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .dl-info strong {
+      font-size: 13.5px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .dl-info span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .dl-row .btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 820px) {
+      .server-bento { grid-template-columns: 1fr; }
+      .server-hero-card { padding: 20px 18px; }
+      .cmd-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .cmd-row span { text-align: left; }
     }
 
     /* Changelog */
@@ -812,38 +971,115 @@
 
     <section id="server" class="section">
       <div class="section-head">
-        <h2>Serveur Linux (Docker / CasaOS / Debian) &amp; Commandes</h2>
-        <p>Déployez Vista en conteneur Docker (avec intégration native CasaOS) ou en service systemd en une seule commande.</p>
+        <h2>Docker, Serveur Linux &amp; Winget</h2>
+        <p>Déployez Vista en conteneur Docker sur serveur Linux / CasaOS, en service systemd ou via Winget en une seule commande.</p>
       </div>
-      <div class="cmd-grid">
-        <div class="cmd-card">
-          <h3>Installation Docker (Recommandé — CasaOS / Debian / Ubuntu)</h3>
-          <p>Déploie Vista en conteneur Docker propre (<strong>amd64 &amp; arm64</strong>) avec FFmpeg, Python 3, healthcheck <code>/healthz</code>, volumes persistants et DLNA réseau local :</p>
-          <div class="code-box">
-            <span id="cmdDockerInstall">curl -fsSL https://raw.githubusercontent.com/256-kb/vista-app/main/install-docker.sh | sudo bash</span>
-            <button class="copy-btn" type="button" data-copy="cmdDockerInstall">Copier</button>
+
+      <div class="server-stack">
+        <div class="server-hero-card">
+          <div class="server-top">
+            <div class="server-tabs" role="tablist" aria-label="Méthode d'installation">
+              <button class="server-tab active" type="button" data-tab="docker" role="tab" aria-selected="true">
+                Docker &amp; CasaOS <span class="server-tab-badge">Recommandé</span>
+              </button>
+              <button class="server-tab" type="button" data-tab="systemd" role="tab" aria-selected="false">
+                Linux systemd
+              </button>
+              <button class="server-tab" type="button" data-tab="winget" role="tab" aria-selected="false">
+                Windows Winget
+              </button>
+            </div>
           </div>
-          <p style="margin-top:14px;">Ou installation native <code>systemd</code> (Debian / Ubuntu 64-bit, sans Docker) :</p>
-          <div class="code-box">
-            <span id="cmdLinuxInstall">curl -fsSL https://raw.githubusercontent.com/256-kb/vista-app/main/install-linux.sh | sudo bash</span>
-            <button class="copy-btn" type="button" data-copy="cmdLinuxInstall">Copier</button>
+
+          <div class="server-panel active" data-panel="docker">
+            <p class="server-panel-desc">
+              Installe Vista en conteneur Docker isolé (<strong>amd64 &amp; arm64</strong>) avec intégration native <strong>CasaOS</strong> (icône + port 8080), FFmpeg, Python 3, healthcheck et DLNA réseau local. Relancez simplement la même commande pour mettre à jour.
+            </p>
+            <div class="code-box">
+              <span class="code-prompt">$</span>
+              <span id="cmdDockerInstall">curl -fsSL https://raw.githubusercontent.com/256-kb/vista-app/main/install-docker.sh | sudo bash</span>
+              <button class="copy-btn" type="button" data-copy="cmdDockerInstall">Copier</button>
+            </div>
+            <div class="server-pills">
+              <span class="server-pill">amd64 &amp; arm64</span>
+              <span class="server-pill">CasaOS natif</span>
+              <span class="server-pill">FFmpeg + Python 3 inclus</span>
+              <span class="server-pill">DLNA / SSDP (host)</span>
+              <span class="server-pill">Healthcheck /healthz</span>
+              <span class="server-pill">PUID / PGID</span>
+            </div>
+          </div>
+
+          <div class="server-panel" data-panel="systemd">
+            <p class="server-panel-desc">
+              Installation native sans Docker sur Debian / Ubuntu 64-bit : télécharge <code>vista-linux-amd64</code> dans <code>/opt/vista</code> et configure un service continu <code>systemd</code> sur le port 8080.
+            </p>
+            <div class="code-box">
+              <span class="code-prompt">$</span>
+              <span id="cmdLinuxInstall">curl -fsSL https://raw.githubusercontent.com/256-kb/vista-app/main/install-linux.sh | sudo bash</span>
+              <button class="copy-btn" type="button" data-copy="cmdLinuxInstall">Copier</button>
+            </div>
+            <div class="server-pills">
+              <span class="server-pill">Service systemd continu</span>
+              <span class="server-pill">Sans Docker</span>
+              <span class="server-pill">Debian / Ubuntu x86_64</span>
+            </div>
+          </div>
+
+          <div class="server-panel" data-panel="winget">
+            <p class="server-panel-desc">
+              Installez Vista en une commande depuis PowerShell ou le Terminal Windows avec le gestionnaire de paquets officiel Microsoft (ajoute automatiquement la commande <code>vista</code>).
+            </p>
+            <div class="code-box">
+              <span class="code-prompt">&gt;</span>
+              <span id="cmdWingetInstall">winget install 256-kb.Vista</span>
+              <button class="copy-btn" type="button" data-copy="cmdWingetInstall">Copier</button>
+            </div>
+            <div class="server-pills">
+              <span class="server-pill">Windows 10 / 11 (x64)</span>
+              <span class="server-pill">Installation silencieuse</span>
+              <span class="server-pill">SHA-256 vérifié</span>
+            </div>
           </div>
         </div>
 
-        <div class="cmd-card">
-          <h3>Commandes utiles (Docker, Linux &amp; Windows)</h3>
-          <p>Gestion du conteneur Docker, du service systemd et options CLI :</p>
-          <ul class="cmd-list">
-            <li><code>docker logs -f vista</code> — Voir les logs du conteneur Docker en direct</li>
-            <li><code>docker restart vista</code> — Redémarrer le conteneur Vista</li>
-            <li><code>sudo systemctl status vista</code> — Vérifier le service systemd (hors Docker)</li>
-            <li><code>vista --headless</code> — Lancer uniquement le serveur (sans fenêtre)</li>
-            <li><code>vista --port 8090</code> — Changer le port d’écoute HTTP</li>
-            <li><code>F11</code> — Basculer le mode plein écran natif sur Windows</li>
-          </ul>
-          <div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;">
-            <a id="linuxDownloadBtn" class="btn btn-glass btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-amd64">vista-linux-amd64</a>
-            <a id="linuxArmDownloadBtn" class="btn btn-glass btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-arm64">vista-linux-arm64</a>
+        <div class="server-bento">
+          <div class="cmd-card">
+            <h3>Commandes rapides</h3>
+            <ul class="cmd-list">
+              <li class="cmd-row"><code>docker logs -f vista</code><span>Logs Docker en direct</span></li>
+              <li class="cmd-row"><code>docker restart vista</code><span>Redémarrer le conteneur</span></li>
+              <li class="cmd-row"><code>sudo systemctl status vista</code><span>Statut service systemd</span></li>
+              <li class="cmd-row"><code>vista --headless</code><span>Serveur sans fenêtre</span></li>
+              <li class="cmd-row"><code>vista --port 8090</code><span>Changer le port HTTP</span></li>
+            </ul>
+          </div>
+
+          <div class="cmd-card">
+            <h3>Binaires directs (Linux &amp; Windows)</h3>
+            <div class="dl-list">
+              <div class="dl-row">
+                <div class="dl-info">
+                  <strong>Linux x86_64 (amd64)</strong>
+                  <span>Serveurs PC, NAS, Debian / Ubuntu</span>
+                </div>
+                <a id="linuxDownloadBtn" class="btn btn-glass btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-amd64">Télécharger</a>
+              </div>
+              <div class="dl-row">
+                <div class="dl-info">
+                  <strong>Linux ARM64 (aarch64)</strong>
+                  <span>Raspberry Pi, serveurs ARM</span>
+                </div>
+                <a id="linuxArmDownloadBtn" class="btn btn-glass btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-arm64">Télécharger</a>
+              </div>
+              <div class="dl-row">
+                <div class="dl-info">
+                  <strong>Windows Portable (.exe)</strong>
+                  <span>Autonome, sans installation</span>
+                </div>
+                <a class="btn btn-glass btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/vista.exe">Télécharger</a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1017,6 +1253,21 @@
         connectByCode(m[1]);
       }
     })();
+
+    // Server install tabs (Docker / systemd / Winget)
+    document.querySelectorAll(".server-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const key = tab.dataset.tab;
+        document.querySelectorAll(".server-tab").forEach((t) => {
+          const on = t === tab;
+          t.classList.toggle("active", on);
+          t.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        document.querySelectorAll(".server-panel").forEach((p) => {
+          p.classList.toggle("active", p.dataset.panel === key);
+        });
+      });
+    });
 
     // Copy command buttons
     document.querySelectorAll(".copy-btn").forEach((btn) => {
