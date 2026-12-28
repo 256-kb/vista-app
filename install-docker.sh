@@ -83,9 +83,6 @@ chmod +x "$STACK_DIR/entrypoint.sh"
 cat > "$STACK_DIR/Dockerfile" <<EOF
 FROM debian:bookworm-slim
 
-ARG VISTA_ARCH=${ARCH}
-ARG CACHE_BUST=1
-
 RUN apt-get update && apt-get install -y --no-install-recommends \\
       ca-certificates \\
       tzdata \\
@@ -94,6 +91,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \\
       curl \\
       gosu \\
     && rm -rf /var/lib/apt/lists/*
+
+ARG VISTA_ARCH=${ARCH}
+ARG CACHE_BUST=1
 
 RUN echo "Fetch Vista (\${VISTA_ARCH}) build=\${CACHE_BUST}" \\
     && curl -fsSL "https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-\${VISTA_ARCH}" -o /usr/local/bin/vista \\
