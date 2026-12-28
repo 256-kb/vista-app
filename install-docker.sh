@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Vista — Installateur conteneur Docker (Linux / CasaOS / Debian / Ubuntu)
+# Vista — Installateur / Mise a jour conteneur Docker (Linux / CasaOS / Debian / Ubuntu)
 # Usage :
 #   curl -fsSL https://raw.githubusercontent.com/256-kb/vista-app/main/install-docker.sh | sudo bash
 
@@ -53,9 +53,41 @@ if [ "$TARGET_UID" = "0" ]; then
 fi
 
 echo "[Vista] Preparation du dossier $STACK_DIR (arch: $ARCH)..."
-mkdir -p "$STACK_DIR" "$DEFAULT_DATA" "$DEFAULT_MEDIA" "$DEFAULT_DOWNLOADS"
+mkdir -p "$STACK_DIR" "$DEFAULT_DATA" "$DEFAULT_DATA/bin" "$DEFAULT_MEDIA" "$DEFAULT_DOWNLOADS"
 
-cat > "$STACK_DIR/entrypoint.sh" <<'EOF'
+if [ ! -f "$STACK_DIR/.env" ]; then
+  cat > "$STACK_DIR/.env" <<EOF
+PUID=${TARGET_UID}
+PGID=${TARGET_GID}
+TZ=Europe/Paris
+VISTA_PORT=8080
+DATA_PATH=${DEFAULT_DATA}
+MEDIA_PATH=${DEFAULT_MEDIA}
+DOWNLOADS_PATH=${DEFAULT_DOWNLOADS}
+VISTA_DLNA_ENABLED=true
+VISTA_DLNA_NAME=Vista
+VISTA_DLNA_HOST=
+VISTA_TMDB_API_KEY=
+EOF
+fi
+
+set -a
+. "$STACK_DIR/.env"
+set +a
+
+BIN_DIR="${DATA_PATH:-$DEFAULT_DATA}/bin"
+mkdir -p "$BIN_DIR"
+
+echo "[Vista] Telechargement de la derniere version de vista-linux-${ARCH}..."
+curl -fsSL "https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-${ARCH}" -o "$BIN_DIR/vista.new"
+chmod +x "$BIN_DIR/vista.new"
+mv -f "$BIN_DIR/vista.new" "$BIN_DIR/vista"
+
+# Construit l'image runtime Debian (ffmpeg, python3, ca-certificates, gosu) UNE SEULE FOIS.
+# Les mises a jour suivantes ne relancent plus jamais apt-get ni docker build !
+if ! docker image inspect vista-runtime:local >/dev/null 2>&1; then
+  echo "[Vista] Construction unique de l'image runtime (ffmpeg, python3, certificats)..."
+  cat > "$STACK_DIR/entrypoint.sh" <<'EOF'
 #!/bin/sh
 set -eu
 
@@ -78,82 +110,56 @@ fi
 
 exec "$@"
 EOF
-chmod +x "$STACK_DIR/entrypoint.sh"
+  chmod +x "$STACK_DIR/entrypoint.sh"
 
-cat > "$STACK_DIR/Dockerfile" <<EOF
+  cat > "$STACK_DIR/Dockerfile" <<'EOF'
 FROM debian:bookworm-slim
 
-RUN apt-get update && apt-get install -y --no-install-recommends \\
-      ca-certificates \\
-      tzdata \\
-      ffmpeg \\
-      python3 \\
-      curl \\
-      gosu \\
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      tzdata \
+      ffmpeg \
+      python3 \
+      curl \
+      gosu \
     && rm -rf /var/lib/apt/lists/*
 
-ARG VISTA_ARCH=${ARCH}
-ARG CACHE_BUST=1
-
-RUN echo "Fetch Vista (\${VISTA_ARCH}) build=\${CACHE_BUST}" \\
-    && curl -fsSL "https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-\${VISTA_ARCH}" -o /usr/local/bin/vista \\
-    && chmod +x /usr/local/bin/vista
-
 COPY entrypoint.sh /usr/local/bin/vista-entrypoint.sh
-RUN chmod +x /usr/local/bin/vista-entrypoint.sh \\
+RUN chmod +x /usr/local/bin/vista-entrypoint.sh \
     && mkdir -p /data /media /downloads
 
-ENV VISTA_DOCKER=1 \\
-    VISTA_HEADLESS=1 \\
-    VISTA_CONFIG=/data/config.json \\
-    VISTA_DATA_DIR=/data \\
-    VISTA_MEDIA_DIR=/media \\
-    VISTA_DOWNLOAD_DIR=/downloads \\
-    VISTA_PORT=8080 \\
-    PUID=1000 \\
-    PGID=1000 \\
+ENV VISTA_DOCKER=1 \
+    VISTA_HEADLESS=1 \
+    VISTA_CONFIG=/data/config.json \
+    VISTA_DATA_DIR=/data \
+    VISTA_MEDIA_DIR=/media \
+    VISTA_DOWNLOAD_DIR=/downloads \
+    VISTA_PORT=8080 \
+    PUID=1000 \
+    PGID=1000 \
     TZ=Europe/Paris
 
 WORKDIR /data
 VOLUME ["/data", "/media", "/downloads"]
 EXPOSE 8080/tcp 1900/udp
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \\
-  CMD curl -fsS "http://127.0.0.1:\${VISTA_PORT:-8080}/healthz" || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD curl -fsS "http://127.0.0.1:${VISTA_PORT:-8080}/healthz" || exit 1
 
 ENTRYPOINT ["/usr/local/bin/vista-entrypoint.sh"]
-CMD ["vista", "--headless"]
+CMD ["/data/bin/vista", "--headless"]
 EOF
 
-if [ ! -f "$STACK_DIR/.env" ]; then
-  cat > "$STACK_DIR/.env" <<EOF
-PUID=${TARGET_UID}
-PGID=${TARGET_GID}
-TZ=Europe/Paris
-VISTA_PORT=8080
-DATA_PATH=${DEFAULT_DATA}
-MEDIA_PATH=${DEFAULT_MEDIA}
-DOWNLOADS_PATH=${DEFAULT_DOWNLOADS}
-VISTA_DLNA_ENABLED=true
-VISTA_DLNA_NAME=Vista
-VISTA_DLNA_HOST=
-VISTA_TMDB_API_KEY=
-EOF
+  docker build -t vista-runtime:local "$STACK_DIR"
+else
+  echo "[Vista] Image runtime deja presente — mise a jour instantanee sans reconstruction !"
 fi
-
-# Charge .env pour injecter les chemins reels dans docker-compose.yml (compatible CasaOS app-management)
-set -a
-. "$STACK_DIR/.env"
-set +a
 
 cat > "$STACK_DIR/docker-compose.yml" <<EOF
 name: vista
 services:
   vista:
-    image: vista:local
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: vista-runtime:local
     container_name: vista
     restart: unless-stopped
     network_mode: host
@@ -195,16 +201,18 @@ if systemctl is-active --quiet vista.service 2>/dev/null; then
   systemctl disable vista.service || true
 fi
 
-echo "[Vista] Construction et demarrage du conteneur Docker Vista..."
 cd "$STACK_DIR"
-docker compose build --build-arg "VISTA_ARCH=${ARCH}" --build-arg "CACHE_BUST=$(date +%s)"
 
-if command -v casaos-cli >/dev/null 2>&1; then
-  echo "[Vista] Enregistrement natif dans CasaOS (icone + port 8080)..."
+# Si le conteneur vista tourne deja avec vista-runtime:local, un simple restart suffit (1 seconde) !
+CURRENT_IMG="$(docker inspect -f '{{.Config.Image}}' vista 2>/dev/null || true)"
+if [ "$CURRENT_IMG" = "vista-runtime:local" ]; then
+  echo "[Vista] Redemarrage instantane du conteneur Vista..."
+  docker restart vista
+elif command -v casaos-cli >/dev/null 2>&1; then
+  echo "[Vista] Enregistrement natif dans CasaOS (icone + port ${VISTA_PORT:-8080})..."
   docker compose down >/dev/null 2>&1 || true
   casaos-cli app-management uninstall vista >/dev/null 2>&1 || true
   if ! casaos-cli app-management install -f "$STACK_DIR/docker-compose.yml"; then
-    echo "[Vista] Fallback demarrage docker compose..."
     docker compose up -d
   fi
 else
@@ -216,9 +224,9 @@ LAN_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 
 echo ""
 echo "===================================================="
-echo "  Vista est installe et actif en conteneur Docker !"
-echo "  Interface web : http://${LAN_IP}:8080"
+echo "  Vista est a jour et actif en conteneur Docker !"
+echo "  Interface web : http://${LAN_IP}:${VISTA_PORT:-8080}"
 echo "  Configuration : $STACK_DIR/.env"
 echo "  Logs          : docker logs -f vista"
-echo "  Mise a jour   : relancez simplement cette commande"
+echo "  Mise a jour   : relancez cette commande (~2 sec !)"
 echo "===================================================="
