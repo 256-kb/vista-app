@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vista — Votre médiathèque cinéma locale &amp; DLNA</title>
-  <meta name="description" content="Vista transforme votre PC ou disque externe en médiathèque cinéma locale style Apple TV+, avec serveur DLNA Orange TV, jaquettes automatiques, son MKV universel et mises à jour automatiques.">
+  <title>Vista — Votre médiathèque cinéma locale, 4K &amp; DLNA</title>
+  <meta name="description" content="Vista transforme votre PC Windows, disque externe ou serveur Linux Debian en médiathèque cinéma locale, avec Upscale 4K GPU, serveur DLNA Orange TV / Smart TV, jaquettes automatiques et mises à jour intégrées.">
   <link rel="icon" type="image/png" href="logo.png">
   <style>
     :root {
@@ -95,7 +95,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 22px;
     }
     .nav-links a {
       color: var(--muted);
@@ -146,7 +146,7 @@
     .hero {
       max-width: 980px;
       margin: 0 auto;
-      padding: 84px 24px 56px;
+      padding: 80px 24px 52px;
       text-align: center;
       animation: fadeUp 0.7s var(--ease) both;
     }
@@ -189,7 +189,7 @@
       -webkit-text-fill-color: transparent;
     }
     .hero-sub {
-      max-width: 660px;
+      max-width: 680px;
       margin: 0 auto 32px;
       font-size: clamp(16px, 2vw, 19px);
       color: var(--muted);
@@ -210,7 +210,7 @@
     /* App Window Mockup */
     .preview-wrap {
       max-width: 1020px;
-      margin: 24px auto 80px;
+      margin: 24px auto 72px;
       padding: 0 24px;
       animation: fadeUp 0.85s var(--ease) 0.12s both;
     }
@@ -251,9 +251,7 @@
       font-size: 11px;
       font-weight: 600;
     }
-    .window-body {
-      padding: 24px;
-    }
+    .window-body { padding: 24px; }
     .mock-hero {
       border-radius: 16px;
       padding: 28px;
@@ -270,7 +268,7 @@
     }
     .mock-eyebrow { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.12em; color: #67e8f9; font-weight: 700; margin-bottom: 4px; }
     .mock-title { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 6px; }
-    .mock-sub { font-size: 13px; color: var(--muted); max-width: 440px; }
+    .mock-sub { font-size: 13px; color: var(--muted); max-width: 460px; }
     .mock-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -290,7 +288,7 @@
       align-self: flex-start;
       font-size: 9.5px;
       font-weight: 700;
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
       background: rgba(10, 132, 255, 0.78);
       color: #fff;
@@ -316,7 +314,7 @@
     }
     .section-head p {
       margin: 0 auto;
-      max-width: 580px;
+      max-width: 600px;
       color: var(--muted);
       font-size: 15.5px;
     }
@@ -369,6 +367,132 @@
       line-height: 1.55;
     }
 
+    /* Commands & Linux Server */
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .cmd-card {
+      border-radius: 20px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cmd-card h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .cmd-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .code-box {
+      position: relative;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.58);
+      border: 1px solid var(--hairline-strong);
+      padding: 13px 78px 13px 14px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 12.5px;
+      color: #a5f3fc;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 50%;
+      right: 8px;
+      transform: translateY(-50%);
+      border: 1px solid var(--hairline-strong);
+      background: rgba(255, 255, 255, 0.10);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.20); }
+    .cmd-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .cmd-list code {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* Changelog */
+    .changelog {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .release-item {
+      border-radius: 18px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+    }
+    .release-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .release-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .release-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(0, 212, 232, 0.16);
+      border: 1px solid rgba(0, 212, 232, 0.35);
+      color: #67e8f9;
+    }
+    .release-date {
+      font-size: 12.5px;
+      color: var(--dim);
+    }
+    .release-notes {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
     /* Guide Steps */
     .steps {
       display: grid;
@@ -408,7 +532,7 @@
       border: 1px solid var(--hairline-strong);
     }
     .cta-box h2 { margin: 0 0 10px; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
-    .cta-box p { margin: 0 auto 24px; max-width: 520px; color: var(--muted); }
+    .cta-box p { margin: 0 auto 24px; max-width: 540px; color: var(--muted); }
 
     footer {
       border-top: 1px solid var(--hairline);
@@ -421,6 +545,7 @@
     @media (max-width: 900px) {
       .bento { grid-template-columns: 1fr 1fr; }
       .steps { grid-template-columns: 1fr 1fr; }
+      .cmd-grid { grid-template-columns: 1fr; }
       .mock-grid { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 600px) {
@@ -441,9 +566,10 @@
         <span>Vista</span>
       </a>
       <nav class="nav-links">
-        <a href="#features">Fonctionnalités</a>
-        <a href="#guide">Guide rapide</a>
-        <a href="#download">Télécharger</a>
+        <a href="#features">Avantages</a>
+        <a href="#server">Linux &amp; Commandes</a>
+        <a href="#updates">Mises à jour</a>
+        <a href="#guide">Guide</a>
       </nav>
       <a id="navDownloadBtn" class="btn btn-white btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/Vista-Setup.exe">Télécharger</a>
     </div>
@@ -454,22 +580,25 @@
       <img class="hero-logo" src="logo.png" alt="Vista">
       <div class="version-pill">
         <span class="dot"></span>
-        <span id="versionLabel">Windows 10 / 11 · Dernière version disponible</span>
+        <span id="versionLabel">Windows 10 / 11 &amp; Linux Debian · Dernière version disponible</span>
       </div>
       <h1>Votre cinéma privé.<br>Partout.</h1>
       <p class="hero-sub">
-        Vista transforme votre PC ou votre disque externe en médiathèque locale inspirée d’Apple TV+, avec jaquettes automatiques, serveur DLNA pour décodeur TV Orange et son MKV universel.
+        Vista transforme votre PC Windows, votre disque externe ou votre serveur Linux Debian en médiathèque locale haute définition, avec Upscale 4K sur GPU, serveur DLNA Orange TV / Smart TV, jaquettes automatiques et mode serveur continu.
       </p>
       <div class="hero-cta">
         <a id="setupDownloadBtn" class="btn btn-white" href="https://github.com/256-kb/vista-app/releases/latest/download/Vista-Setup.exe">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          <span>Télécharger l’installateur</span>
+          <span>Installateur Windows</span>
         </a>
         <a id="portableDownloadBtn" class="btn btn-glass" href="https://github.com/256-kb/vista-app/releases/latest/download/vista.exe">
-          <span>Version Portable (.exe)</span>
+          <span>Portable (.exe)</span>
+        </a>
+        <a class="btn btn-glass" href="#server">
+          <span>Serveur Linux (Debian)</span>
         </a>
       </div>
-      <div class="hero-meta">Gratuit · Sans compte · Sans droit administrateur · Mises à jour automatiques</div>
+      <div class="hero-meta">Gratuit · Sans compte · Sans abonnement · 100 % local · Mises à jour automatiques</div>
     </section>
 
     <div class="preview-wrap">
@@ -478,39 +607,39 @@
           <div class="window-bar-left">
             <img src="logo.png" alt="">
             <span>Vista</span>
-            <span class="pill-live"><span class="dot"></span> DLNA · Orange TV</span>
+            <span class="pill-live"><span class="dot"></span> DLNA · Orange TV &amp; Smart TV</span>
           </div>
-          <span>Bibliothèque · Séries · Téléchargements</span>
+          <span>Bibliothèque · Séries · Upscale 4K · Téléchargements</span>
         </div>
         <div class="window-body">
           <div class="mock-hero">
             <div>
               <div class="mock-eyebrow">À la une</div>
-              <div class="mock-title">Vos films &amp; séries, sublimés.</div>
-              <div class="mock-sub">Jaquettes HD, résumés et critiques presse récupérés automatiquement sans aucune clé API.</div>
+              <div class="mock-title">Vos films &amp; séries, sublimés en 4K.</div>
+              <div class="mock-sub">Jaquettes HD, résumés, critiques presse, distribution complète et recherche par acteur ou réalisateur.</div>
             </div>
-            <span class="btn btn-white btn-sm" style="pointer-events:none;">▶ Lecture instantanée</span>
+            <span class="btn btn-white btn-sm" style="pointer-events:none;">Lecture instantanée</span>
           </div>
           <div class="mock-grid">
             <div class="mock-poster">
-              <span class="mock-tag">2 VERSIONS</span>
-              <div><div class="mock-name">Films 4K &amp; HD</div><div class="mock-year">Doublons regroupés</div></div>
+              <span class="mock-tag">UPSCALE 4K</span>
+              <div><div class="mock-name">4K &amp; 120 FPS</div><div class="mock-year">Panneau GPU intégré</div></div>
             </div>
             <div class="mock-poster">
-              <span class="mock-tag">SÉRIE · 10 ép.</span>
-              <div><div class="mock-name">Séries TV</div><div class="mock-year">Saisons &amp; épisodes</div></div>
+              <span class="mock-tag">SÉRIES</span>
+              <div><div class="mock-name">Saisons &amp; Épisodes</div><div class="mock-year">Regroupement auto</div></div>
             </div>
             <div class="mock-poster">
-              <span class="mock-tag">AAC AUTO</span>
-              <div><div class="mock-name">Son MKV</div><div class="mock-year">AC3 / DTS converti</div></div>
+              <span class="mock-tag">ACTEURS</span>
+              <div><div class="mock-name">Distribution</div><div class="mock-year">Filtre acteur / réal.</div></div>
             </div>
             <div class="mock-poster">
               <span class="mock-tag">DLNA</span>
-              <div><div class="mock-name">TV Orange UHD</div><div class="mock-year">Média Center auto</div></div>
+              <div><div class="mock-name">TV Orange &amp; Samsung</div><div class="mock-year">Détection réseau auto</div></div>
             </div>
             <div class="mock-poster">
-              <span class="mock-tag">USB</span>
-              <div><div class="mock-name">Mode Portable</div><div class="mock-year">Emportez-le partout</div></div>
+              <span class="mock-tag">SERVEUR</span>
+              <div><div class="mock-name">Windows &amp; Debian</div><div class="mock-year">Service continu 24/7</div></div>
             </div>
           </div>
         </div>
@@ -519,24 +648,40 @@
 
     <section id="features" class="section">
       <div class="section-head">
-        <h2>Simple, fluide, complet.</h2>
-        <p>Pensé pour fonctionner immédiatement sur n’importe quel PC Windows, sans configuration compliquée.</p>
+        <h2>Tous les avantages de Vista</h2>
+        <p>Un seul binaire ultra-léger, zéro dépendance, conçu pour fonctionner sur tous les PC Windows et serveurs Linux.</p>
       </div>
       <div class="bento">
         <article class="card">
           <div class="card-icon ic-cyan">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg>
           </div>
-          <h3>Serveur DLNA Orange TV</h3>
-          <p>Détecté automatiquement dans le Média Center du décodeur TV UHD Orange, avec vos vrais titres, vos jaquettes et les dossiers Films / Séries.</p>
+          <h3>Serveur DLNA Orange TV &amp; Smart TV</h3>
+          <p>Détecté automatiquement sur le réseau local par le décodeur TV UHD Orange et les téléviseurs Samsung/LG, avec vos jaquettes HD et les dossiers Films / Séries.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon ic-blue">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+          </div>
+          <h3>Upscale 4K GPU &amp; Rendu natif HiDPI</h3>
+          <p>Panneau intégré au lecteur vidéo : upscaling Catmull-Rom jusqu’en 4K, fluidité 60/120 FPS, netteté, débruitage, comparaison Avant/Après, vrai plein écran F11 et netteté native 4K sur TV.</p>
         </article>
 
         <article class="card">
           <div class="card-icon ic-indigo">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2Z"/></svg>
           </div>
-          <h3>Jaquettes &amp; critiques sans clé API</h3>
-          <p>Nettoyage automatique des noms de fichiers, récupération des affiches HD, résumés et critiques presse dès l’ajout de vos films.</p>
+          <h3>Jaquettes, critiques &amp; casting auto</h3>
+          <p>Scan parallèle ultra-rapide (6× plus vite) sans clé API : affiches HD, résumés, critiques presse, réalisateurs et distribution complète avec badges cliquables.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon ic-green">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </div>
+          <h3>Recherche par acteur &amp; réalisateur</h3>
+          <p>Retrouvez instantanément tous les films d’un acteur, d’un réalisateur, d’un genre ou d’un titre depuis la barre de recherche ou en cliquant sur un nom dans une fiche.</p>
         </article>
 
         <article class="card">
@@ -544,31 +689,134 @@
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
           </div>
           <h3>Séries &amp; doublons regroupés</h3>
-          <p>Tous les épisodes d’une série réunis sous une seule jaquette avec sélecteur de saisons, et plusieurs qualités d’un même film dans une seule fiche.</p>
+          <p>Les épisodes d’une même série sont réunis sous une jaquette unique avec onglets de saisons, et plusieurs versions d’un même film (4K, 1080p, VOSTFR) apparaissent dans une seule fiche.</p>
         </article>
 
         <article class="card">
           <div class="card-icon ic-green">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
           </div>
-          <h3>Son MKV automatique</h3>
-          <p>Conversion audio AAC à la volée pour les pistes Dolby AC3/DTS sans ré-encoder la vidéo (quasi 0 % CPU), + ouverture directe dans VLC en 1 clic.</p>
+          <h3>Son MKV universel (AC3 / DTS → AAC)</h3>
+          <p>Conversion audio automatique pour les fichiers MKV sans ré-encoder la vidéo, et ouverture directe dans VLC ou le lecteur Windows en un clic.</p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon ic-cyan">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>
+          </div>
+          <h3>Mode Serveur continu (Windows &amp; Debian)</h3>
+          <p>Activez le démarrage automatique en service continu depuis les Réglages (Windows ou systemd Linux) pour garder votre serveur web et DLNA actif 24h/24.</p>
         </article>
 
         <article class="card">
           <div class="card-icon ic-orange">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M6 13l2-7h8l2 7"/></svg>
           </div>
-          <h3>100 % Portable (USB / Disque)</h3>
-          <p>Installez Vista sur votre disque dur externe ou clé USB depuis les Réglages (avec raccourci à la racine) et branchez-le sur n’importe quel PC.</p>
+          <h3>100 % Portable (USB / Disque externe)</h3>
+          <p>Clonez Vista sur un disque externe ou une clé USB (installation propre ou avec vos paramètres) avec raccourci automatique à la racine du lecteur.</p>
         </article>
 
         <article class="card">
           <div class="card-icon ic-pink">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
           </div>
-          <h3>Mises à jour automatiques</h3>
-          <p>Vista vous prévient dès qu’une nouvelle version sort et se met à jour en un clic tout en conservant toutes vos pochettes, sources et réglages.</p>
+          <h3>Mises à jour automatiques &amp; Vie privée</h3>
+          <p>Mise à jour intégrée en un clic conservant vos jaquettes, réglages et base SQLite. Aucune donnée envoyée, aucune source tierce pré-installée.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="server" class="section">
+      <div class="section-head">
+        <h2>Serveur Linux (Debian / Ubuntu) &amp; Commandes</h2>
+        <p>Installez Vista en service continu sur un serveur Linux en une seule commande, ou pilotez-le depuis le terminal.</p>
+      </div>
+      <div class="cmd-grid">
+        <div class="cmd-card">
+          <h3>Installation automatique Debian / Ubuntu (64-bit)</h3>
+          <p>Télécharge <code>vista-linux-amd64</code> dans <code>/opt/vista</code>, configure le service <code>systemd</code> et démarre le serveur web + DLNA sur le port 8080.</p>
+          <div class="code-box">
+            <span id="cmdLinuxInstall">curl -fsSL https://raw.githubusercontent.com/256-kb/vista-app/main/install-linux.sh | sudo bash</span>
+            <button class="copy-btn" type="button" data-copy="cmdLinuxInstall">Copier</button>
+          </div>
+          <p>Optionnel — activer la conversion audio MKV (AC3/DTS) sur Linux :</p>
+          <div class="code-box">
+            <span id="cmdLinuxFFmpeg">sudo apt update &amp;&amp; sudo apt install -y ffmpeg</span>
+            <button class="copy-btn" type="button" data-copy="cmdLinuxFFmpeg">Copier</button>
+          </div>
+        </div>
+
+        <div class="cmd-card">
+          <h3>Commandes utiles (Linux &amp; Windows)</h3>
+          <p>Gestion du service continu et options de lancement en ligne de commande :</p>
+          <ul class="cmd-list">
+            <li><code>sudo systemctl status vista</code> — Vérifier l’état du serveur Linux</li>
+            <li><code>sudo systemctl restart vista</code> — Redémarrer le service Vista</li>
+            <li><code>sudo journalctl -u vista -f</code> — Voir les logs en direct</li>
+            <li><code>vista --headless</code> — Lancer uniquement le serveur (sans fenêtre)</li>
+            <li><code>vista --port 8090</code> — Changer le port d’écoute HTTP</li>
+            <li><code>F11</code> — Basculer le mode plein écran natif dans l’application</li>
+          </ul>
+          <div style="margin-top:4px;">
+            <a id="linuxDownloadBtn" class="btn btn-glass btn-sm" href="https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-amd64">Télécharger vista-linux-amd64</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="updates" class="section">
+      <div class="section-head">
+        <h2>Historique des mises à jour</h2>
+        <p>Toutes les évolutions de Vista, synchronisées automatiquement avec les versions officielles.</p>
+      </div>
+      <div id="changelogList" class="changelog">
+        <article class="release-item">
+          <div class="release-head">
+            <div class="release-tag">Vista v1.0.9 <span class="release-badge">Dernière version</span></div>
+            <span class="release-date">Linux &amp; Mode Serveur</span>
+          </div>
+          <ul class="release-notes">
+            <li>Support complet serveur Linux Debian / Ubuntu (<code>vista-linux-amd64</code> + installateur <code>install-linux.sh</code>).</li>
+            <li>Nouveau paramètre <strong>Mode Serveur continu</strong> dans les Réglages (démarrage automatique Windows et systemd Linux).</li>
+          </ul>
+        </article>
+        <article class="release-item">
+          <div class="release-head">
+            <div class="release-tag">Vista v1.0.8</div>
+            <span class="release-date">Acteurs &amp; Réalisateurs</span>
+          </div>
+          <ul class="release-notes">
+            <li>Extraction automatique des acteurs principaux et des réalisateurs (sans clé API) + rattrapage automatique sur les films existants.</li>
+            <li>Section <strong>Distribution</strong> avec badges cliquables dans chaque fiche et recherche par acteur ou réalisateur.</li>
+          </ul>
+        </article>
+        <article class="release-item">
+          <div class="release-head">
+            <div class="release-tag">Vista v1.0.7</div>
+            <span class="release-date">Rendu natif 4K HiDPI</span>
+          </div>
+          <ul class="release-notes">
+            <li>Activation du mode Windows Per-Monitor V2 DPI Awareness pour une netteté native en 4K (3840×2160) sans flou de mise à l’échelle.</li>
+          </ul>
+        </article>
+        <article class="release-item">
+          <div class="release-head">
+            <div class="release-tag">Vista v1.0.6</div>
+            <span class="release-date">Plein écran natif F11</span>
+          </div>
+          <ul class="release-notes">
+            <li>Vrai mode plein écran sans bordure (touche <code>F11</code>, bouton Plein écran ou double-clic), masquant la barre de titre et la barre des tâches Windows.</li>
+          </ul>
+        </article>
+        <article class="release-item">
+          <div class="release-head">
+            <div class="release-tag">Vista v1.0.5</div>
+            <span class="release-date">Upscale 4K GPU &amp; Scan 6× plus rapide</span>
+          </div>
+          <ul class="release-notes">
+            <li>Panneau <strong>Upscale &amp; Fluidité</strong> dans le lecteur : filtre Catmull-Rom 16-taps jusqu’en 4K, 60/120 FPS, netteté, débruitage, comparaison Avant/Après et barre de lecture personnalisée.</li>
+            <li>Scan parallèle multi-workers (~6× plus rapide) et suppression complète de toute source tierce pré-embarquée.</li>
+          </ul>
         </article>
       </div>
     </section>
@@ -576,70 +824,151 @@
     <section id="guide" class="section">
       <div class="section-head">
         <h2>Prêt en 30 secondes</h2>
-        <p>Aucune connaissance technique requise.</p>
+        <p>Aucune configuration complexe requise.</p>
       </div>
       <div class="steps">
         <div class="step">
           <div class="step-num">1</div>
           <h4>Installez Vista</h4>
-          <p>Lancez <strong>Vista-Setup.exe</strong> (aucun droit admin) et choisissez <em>Installer sur ce PC</em> ou <em>Portable USB</em>.</p>
+          <p>Lancez <strong>Vista-Setup.exe</strong> sur Windows, ou exécutez la commande <code>install-linux.sh</code> sur votre serveur Debian.</p>
         </div>
         <div class="step">
           <div class="step-num">2</div>
-          <h4>Choisissez vos dossiers</h4>
-          <p>Dans <strong>Réglages</strong>, sélectionnez vos dossiers de films/séries ou liez vos fichiers <strong>sans rien copier</strong>.</p>
+          <h4>Ajoutez vos dossiers</h4>
+          <p>Dans <strong>Réglages</strong>, sélectionnez vos dossiers de films/séries ou ajoutez des fichiers individuels sans les dupliquer.</p>
         </div>
         <div class="step">
           <div class="step-num">3</div>
-          <h4>Profitez sur PC ou TV</h4>
-          <p>Regardez directement dans Vista ou ouvrez le <strong>Média Center</strong> de votre décodeur TV Orange.</p>
+          <h4>Regardez sur PC ou TV</h4>
+          <p>Profitez de l’Upscale 4K sur PC ou ouvrez le <strong>Média Center</strong> de votre décodeur TV Orange / Smart TV.</p>
         </div>
         <div class="step">
           <div class="step-num">4</div>
-          <h4>Emportez-le partout</h4>
-          <p>Utilisez <em>Installation Portable</em> pour cloner Vista sur un disque externe avec ou sans vos réglages.</p>
+          <h4>Serveur continu ou USB</h4>
+          <p>Activez le <em>Mode Serveur continu</em> au démarrage ou clonez Vista sur un disque externe pour l’emporter partout.</p>
         </div>
       </div>
     </section>
 
     <section id="download" class="section">
       <div class="cta-box">
-        <h2>Prêt à essayer Vista ?</h2>
-        <p>Téléchargez la dernière version officielle pour Windows 10 et Windows 11 (64-bit).</p>
+        <h2>Prêt à installer Vista ?</h2>
+        <p>Téléchargez la dernière version officielle pour Windows 10/11 (64-bit) ou serveur Linux Debian/Ubuntu.</p>
         <div class="hero-cta" style="margin-bottom:0;">
           <a id="ctaSetupBtn" class="btn btn-white" href="https://github.com/256-kb/vista-app/releases/latest/download/Vista-Setup.exe">Télécharger Vista-Setup.exe</a>
-          <a id="ctaPortableBtn" class="btn btn-glass" href="https://github.com/256-kb/vista-app/releases/latest/download/vista.exe">Télécharger vista.exe (Portable)</a>
+          <a id="ctaPortableBtn" class="btn btn-glass" href="https://github.com/256-kb/vista-app/releases/latest/download/vista.exe">vista.exe (Portable)</a>
+          <a id="ctaLinuxBtn" class="btn btn-glass" href="https://github.com/256-kb/vista-app/releases/latest/download/vista-linux-amd64">vista-linux-amd64</a>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    Vista · Application Windows 64-bit · Toutes vos données restent 100 % locales sur votre PC.
+    Vista · Application Windows 64-bit &amp; Serveur Linux Debian · Toutes vos données restent 100 % locales.
   </footer>
 
   <script>
-    fetch("https://api.github.com/repos/256-kb/vista-app/releases/latest")
+    // Copy command buttons
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const target = document.getElementById(btn.dataset.copy);
+        if (!target) return;
+        try {
+          await navigator.clipboard.writeText(target.textContent.trim());
+          const prev = btn.textContent;
+          btn.textContent = "Copié";
+          setTimeout(() => { btn.textContent = prev; }, 1800);
+        } catch {}
+      });
+    });
+
+    // Live release links + automatic changelog from GitHub Releases
+    fetch("https://api.github.com/repos/256-kb/vista-app/releases?per_page=8")
       .then((r) => (r.ok ? r.json() : null))
-      .then((rel) => {
-        if (!rel || !rel.tag_name) return;
-        document.getElementById("versionLabel").textContent =
-          "Vista " + rel.tag_name + " · Windows 10 / 11 (64-bit)";
-        const assets = Array.isArray(rel.assets) ? rel.assets : [];
-        const setup = assets.find((a) => a.name.toLowerCase() === "vista-setup.exe");
-        const exe = assets.find((a) => a.name.toLowerCase() === "vista.exe");
-        if (setup && setup.browser_download_url) {
-          ["navDownloadBtn", "setupDownloadBtn", "ctaSetupBtn"].forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.href = setup.browser_download_url;
-          });
+      .then((releases) => {
+        if (!Array.isArray(releases) || releases.length === 0) return;
+
+        const latest = releases[0];
+        if (latest && latest.tag_name) {
+          document.getElementById("versionLabel").textContent =
+            "Vista " + latest.tag_name + " · Windows 10 / 11 & Linux Debian (64-bit)";
+          const assets = Array.isArray(latest.assets) ? latest.assets : [];
+          const setup = assets.find((a) => a.name.toLowerCase() === "vista-setup.exe");
+          const exe = assets.find((a) => a.name.toLowerCase() === "vista.exe");
+          const linux = assets.find((a) => a.name.toLowerCase() === "vista-linux-amd64");
+          if (setup && setup.browser_download_url) {
+            ["navDownloadBtn", "setupDownloadBtn", "ctaSetupBtn"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.href = setup.browser_download_url;
+            });
+          }
+          if (exe && exe.browser_download_url) {
+            ["portableDownloadBtn", "ctaPortableBtn"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.href = exe.browser_download_url;
+            });
+          }
+          if (linux && linux.browser_download_url) {
+            ["linuxDownloadBtn", "ctaLinuxBtn"].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.href = linux.browser_download_url;
+            });
+          }
         }
-        if (exe && exe.browser_download_url) {
-          ["portableDownloadBtn", "ctaPortableBtn"].forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.href = exe.browser_download_url;
-          });
-        }
+
+        const list = document.getElementById("changelogList");
+        if (!list) return;
+        list.innerHTML = "";
+        releases.forEach((rel, idx) => {
+          const item = document.createElement("article");
+          item.className = "release-item";
+
+          const head = document.createElement("div");
+          head.className = "release-head";
+
+          const tag = document.createElement("div");
+          tag.className = "release-tag";
+          tag.textContent = rel.name || ("Vista " + rel.tag_name);
+          if (idx === 0) {
+            const b = document.createElement("span");
+            b.className = "release-badge";
+            b.textContent = "Dernière version";
+            tag.appendChild(b);
+          }
+
+          const date = document.createElement("span");
+          date.className = "release-date";
+          if (rel.published_at) {
+            try {
+              date.textContent = new Date(rel.published_at).toLocaleDateString("fr-FR", {
+                day: "numeric", month: "long", year: "numeric"
+              });
+            } catch {}
+          }
+
+          head.append(tag, date);
+          item.appendChild(head);
+
+          const ul = document.createElement("ul");
+          ul.className = "release-notes";
+          const lines = (rel.body || "")
+            .split(/\r?\n/)
+            .map((l) => l.replace(/^[-*•]\s*/, "").trim())
+            .filter((l) => l && !l.toLowerCase().startsWith("nouveautés vista"));
+          if (lines.length === 0) {
+            const li = document.createElement("li");
+            li.textContent = "Améliorations générales et corrections de stabilité.";
+            ul.appendChild(li);
+          } else {
+            lines.forEach((line) => {
+              const li = document.createElement("li");
+              li.textContent = line;
+              ul.appendChild(li);
+            });
+          }
+          item.appendChild(ul);
+          list.appendChild(item);
+        });
       })
       .catch(() => {});
   </script>
