@@ -1,0 +1,19 @@
+name: Publish to Winget
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    # Runs only when WINGET_TOKEN (PAT with public_repo scope) is configured in repo secrets.
+    if: ${{ secrets.WINGET_TOKEN != '' }}
+    steps:
+      - name: Submit update to microsoft/winget-pkgs
+        uses: vedantmgoyal9/winget-releaser@main
+        with:
+          identifier: 256-kb.Vista
+          installers-regex: '^vista\.exe$'
+          token: ${{ secrets.WINGET_TOKEN }}
