@@ -817,16 +817,16 @@
       </div>
       <div class="cmd-grid">
         <div class="cmd-card">
-          <h3>Installation automatique Debian / Ubuntu (64-bit)</h3>
-          <p>Télécharge <code>vista-linux-amd64</code> dans <code>/opt/vista</code>, configure le service <code>systemd</code> et démarre le serveur web + DLNA sur le port 8080.</p>
+          <h3>Installation Docker (Recommandé — CasaOS / Debian / Ubuntu)</h3>
+          <p>Déploie Vista en conteneur Docker propre (<strong>amd64 &amp; arm64</strong>) avec FFmpeg, Python 3, healthcheck <code>/healthz</code>, volumes persistants et DLNA réseau local :</p>
+          <div class="code-box">
+            <span id="cmdDockerInstall">curl -fsSL https://raw.githubusercontent.com/256-kb/vista-app/main/install-docker.sh | sudo bash</span>
+            <button class="copy-btn" type="button" data-copy="cmdDockerInstall">Copier</button>
+          </div>
+          <p style="margin-top:14px;">Ou installation native <code>systemd</code> (Debian / Ubuntu 64-bit, sans Docker) :</p>
           <div class="code-box">
             <span id="cmdLinuxInstall">curl -fsSL https://raw.githubusercontent.com/256-kb/vista-app/main/install-linux.sh | sudo bash</span>
             <button class="copy-btn" type="button" data-copy="cmdLinuxInstall">Copier</button>
-          </div>
-          <p>Optionnel — activer la conversion audio MKV (AC3/DTS) sur Linux :</p>
-          <div class="code-box">
-            <span id="cmdLinuxFFmpeg">sudo apt update &amp;&amp; sudo apt install -y ffmpeg</span>
-            <button class="copy-btn" type="button" data-copy="cmdLinuxFFmpeg">Copier</button>
           </div>
         </div>
 
