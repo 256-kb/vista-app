@@ -73,15 +73,40 @@ VISTA_TMDB_API_KEY=
 VISTA_ADMIN_PASSWORD=
 # Acces des clients Vista par IP : disabled (defaut prive), read (lecture seule), readwrite
 VISTA_CLIENT_ACCESS=disabled
+# Couper completement BitTorrent/recherche ou l'acces distant (1 = desactive, 0 = actif)
+VISTA_DISABLE_TORRENTS=0
+VISTA_DISABLE_REMOTE=0
+# Proxies de confiance (IP ou CIDR separes par virgules, ex: 172.17.0.1) pour X-Forwarded-For
+VISTA_TRUSTED_PROXIES=
 EOF
 else
   grep -q '^VISTA_ADMIN_PASSWORD=' "$STACK_DIR/.env" || printf '\nVISTA_ADMIN_PASSWORD=\n' >> "$STACK_DIR/.env"
   grep -q '^VISTA_CLIENT_ACCESS=' "$STACK_DIR/.env" || printf 'VISTA_CLIENT_ACCESS=disabled\n' >> "$STACK_DIR/.env"
+  grep -q '^VISTA_DISABLE_TORRENTS=' "$STACK_DIR/.env" || printf 'VISTA_DISABLE_TORRENTS=0\n' >> "$STACK_DIR/.env"
+  grep -q '^VISTA_DISABLE_REMOTE=' "$STACK_DIR/.env" || printf 'VISTA_DISABLE_REMOTE=0\n' >> "$STACK_DIR/.env"
+  grep -q '^VISTA_TRUSTED_PROXIES=' "$STACK_DIR/.env" || printf 'VISTA_TRUSTED_PROXIES=\n' >> "$STACK_DIR/.env"
 fi
 
 set -a
 . "$STACK_DIR/.env"
 set +a
+
+# Verification du port HTTP (sauf si c'est deja le conteneur vista qui tourne dessus)
+TARGET_PORT="${VISTA_PORT:-8080}"
+VISTA_RUNNING="$(docker inspect -f '{{.State.Running}}' vista 2>/dev/null || echo false)"
+if [ "$VISTA_RUNNING" != "true" ]; then
+  PORT_BUSY=0
+  if command -v ss >/dev/null 2>&1; then
+    ss -H -ltn "sport = :${TARGET_PORT}" 2>/dev/null | grep -q . && PORT_BUSY=1
+  elif command -v netstat >/dev/null 2>&1; then
+    netstat -ltn 2>/dev/null | awk '{print $4}' | grep -Eq "[:.]${TARGET_PORT}$" && PORT_BUSY=1
+  fi
+  if [ "$PORT_BUSY" -eq 1 ]; then
+    echo "[Vista] ERREUR : le port TCP ${TARGET_PORT} est deja utilise sur cette machine !"
+    echo "  Modifiez VISTA_PORT dans $STACK_DIR/.env (ex: VISTA_PORT=8085) puis relancez ce script."
+    exit 1
+  fi
+fi
 
 BIN_DIR="${DATA_PATH:-$DEFAULT_DATA}/bin"
 mkdir -p "$BIN_DIR"
@@ -214,6 +239,9 @@ services:
       - VISTA_TMDB_API_KEY=${VISTA_TMDB_API_KEY:-}
       - VISTA_ADMIN_PASSWORD=${VISTA_ADMIN_PASSWORD:-}
       - VISTA_CLIENT_ACCESS=${VISTA_CLIENT_ACCESS:-disabled}
+      - VISTA_DISABLE_TORRENTS=${VISTA_DISABLE_TORRENTS:-0}
+      - VISTA_DISABLE_REMOTE=${VISTA_DISABLE_REMOTE:-0}
+      - VISTA_TRUSTED_PROXIES=${VISTA_TRUSTED_PROXIES:-}
     volumes:
       - ${DATA_PATH:-$DEFAULT_DATA}:/data
       - ${MEDIA_PATH:-$DEFAULT_MEDIA}:/media

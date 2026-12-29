@@ -4,27 +4,36 @@ Vista est conçu comme une médiathèque 100 % locale et privée, destinée auss
 
 ---
 
-## Principes de sécurité (à partir de `v1.3.3`)
+## Principes de sécurité (`v1.3.6+`)
 
-### 1. Authentification administrateur (`bcrypt`) & Protection anti-brute-force
+### 1. Authentification administrateur (`bcrypt`), jetons scopés & Anti-brute-force
 - **Assistant de premier démarrage** : sur les installations serveur Linux, Docker et NAS, Vista propose dès la première ouverture de définir un mot de passe administrateur (avec option explicite *Plus tard / réseau privé*).
-- **Pré-configuration Docker** : il est possible de définir un mot de passe initial via la variable d'environnement `VISTA_ADMIN_PASSWORD` (dans `.env` ou `docker-compose.yml`). Il est immédiatement haché en **`bcrypt`** dans `/data/config.json` et n'est jamais exposé par l'API (`/api/config`).
-- **Sessions sécurisées** : cookies `HttpOnly; SameSite=Lax` signés en **HMAC-SHA256**, et jetons `X-Vista-Token` pour les clients Vista connectés par IP.
-- **Anti-brute-force** : limitation stricte à **10 tentatives échouées par période de 5 minutes** par adresse IP (`HTTP 429 Too Many Requests`).
+- **Pré-configuration Docker** : il est possible de définir un mot de passe initial via `VISTA_ADMIN_PASSWORD` (dans `.env` ou `docker-compose.yml`). Il est immédiatement haché en **`bcrypt`** dans `/data/config.json` (permissions strictes **`0600`**, lisible uniquement par son propriétaire) et n'est jamais exposé par l'API (`/api/config`).
+- **Jetons signés HMAC-SHA256 à périmètre limité** :
+  - `admin` : session complète pour l'interface web d'administration (cookie `HttpOnly`, `SameSite=None; Secure; Partitioned` en HTTPS/tunnel).
+  - `client` : jeton restreint pour les clients Vista par IP, incapable d'escalader vers les routes d'administration.
+  - `stream:<id>` : jeton temporaire (24 h) limité exclusivement au flux vidéo `/stream/<id>` (utilisé par *Copier le lien*).
+- **Anti-brute-force résistant à l'usurpation d'IP** : limitation stricte à **10 tentatives échouées par période de 5 minutes** (`HTTP 429`) sur la connexion et le changement de mot de passe. Les en-têtes `X-Forwarded-For` / `CF-Connecting-IP` / `X-Real-IP` sont **ignorés** sauf s'ils proviennent de `127.0.0.1`/`::1` ou d'un proxy explicitement déclaré via `VISTA_TRUSTED_PROXIES` (IP ou CIDR séparés par virgules).
+- **Accès distant protégé** : l'activation du tunnel distant (`POST /api/remote/start`) est **refusée (`HTTP 403`)** tant qu'aucun mot de passe administrateur n'est défini.
 
-### 2. Zéro source tierce pré-embarquée & Privé par défaut
-- **Aucune source pré-configurée** : aucun fichier `sources.json`, aucun indexeur ni aucune URL tierce n'est inclus dans les binaires, installateurs ou images Docker de Vista.
-- **Accès réseau privé par défaut** : sur toute nouvelle installation, l'accès des clients Vista par IP est désactivé par défaut (`VISTA_CLIENT_ACCESS=disabled` / *Désactivé (privé)*). L'administrateur choisit explicitement s'il autorise la lecture seule (`read`) ou la lecture/écriture (`readwrite`), et peut consulter la liste en temps réel des adresses IP connectées.
+### 2. Protection réseau, CORS/CSRF & DLNA strictement local
+- **CORS / Anti-CSRF** : l'API (`/api/*`) bloque les requêtes provenant de sites web externes malveillants (`Origin` limité à l'hôte local, au LAN privé, à `256kb.xyz` et aux tunnels `*.trycloudflare.com`).
+- **DLNA limité au réseau local** : les routes UPnP/DLNA (`/dlna/*`) et les accès TV/décodeur ne sont autorisés que depuis une connexion directe sur le réseau local privé, jamais via un tunnel distant ou un reverse proxy.
+- **Zéro source tierce pré-embarquée & Privé par défaut** : aucun fichier `sources.json`, aucun indexeur ni aucune URL tierce n'est inclus dans les binaires, installateurs ou images Docker. L'accès des clients Vista par IP est désactivé par défaut (`VISTA_CLIENT_ACCESS=disabled`). Les clients réseau ne peuvent jamais installer ou modifier des sources de recherche (`.py`).
 - **Aucune télémétrie** : Vista ne collecte ni n'envoie aucune donnée personnelle ou liste de fichiers vers des serveurs tiers.
 
-### 3. Isolation Docker & NAS
+### 3. Isolation Docker, NAS & Modules désactivables
 - **Exécution non-root** : le conteneur Docker démarre avec l'utilisateur défini par `PUID` / `PGID` (via `gosu`), jamais en root pour le processus applicatif.
-- **Sandbox système de fichiers** : en environnement Docker, l'explorateur de dossiers (`/api/fs/list`) est strictement confiné aux volumes montés `/media`, `/downloads` et `/data`. Il est impossible de parcourir le reste du système hôte depuis l'interface web.
+- **Sandbox système de fichiers résistante aux liens symboliques** : en environnement Docker, l'explorateur de dossiers (`/api/fs/list`), la configuration (`/api/config`) et le scanner résolvent les liens symboliques (`EvalSymlinks`) et refusent tout chemin sortant de `/media`, `/downloads` et `/data`.
+- **Désactivation complète par variable d'environnement** :
+  - `VISTA_DISABLE_TORRENTS=1` : désactive totalement le client BitTorrent, la recherche et les sources (routes bloquées en `403`, onglet masqué).
+  - `VISTA_DISABLE_REMOTE=1` : désactive totalement le module d'accès à distance / tunnel Cloudflare (`403`).
 - **Volumes en lecture seule** : vous pouvez monter votre dossier multimédia avec `:ro` (`${MEDIA_PATH}:/media:ro`) si vous souhaitez garantir une lecture seule au niveau noyau.
 
 ### 4. Vérification d'intégrité des binaires (`SHA256SUMS.txt`)
-- Chaque release officielle publiée sur [`256-kb/vista-app`](https://github.com/256-kb/vista-app/releases) inclut un fichier **`SHA256SUMS.txt`** contenant les empreintes SHA-256 de tous les binaires compilés directement par GitHub Actions (`vista.exe`, `Vista-Setup.exe`, `vista-linux-amd64`, `vista-linux-arm64`).
-- Les scripts officiels `install-docker.sh` et `install-linux.sh` téléchargent et **vérifient automatiquement l'empreinte SHA-256** avant toute exécution ou mise à jour du binaire.
+- Le code source de Vista est maintenu dans un dépôt privé (`256-kb/vista`) et compilé automatiquement par GitHub Actions (`CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false`).
+- Chaque release officielle publiée sur [`256-kb/vista-app`](https://github.com/256-kb/vista-app/releases) inclut un fichier **`SHA256SUMS.txt`** contenant les empreintes SHA-256 de tous les binaires (`vista.exe`, `Vista-Setup.exe`, `vista-linux-amd64`, `vista-linux-arm64`), vérifiées automatiquement lors de la publication.
+- Les scripts officiels `install-docker.sh` et `install-linux.sh` **ainsi que le moteur de mise à jour intégré sous Windows (`vista.exe`)** téléchargent et vérifient automatiquement l'empreinte SHA-256 avant toute exécution ou remplacement du binaire.
 
 Pour vérifier manuellement un binaire téléchargé :
 
