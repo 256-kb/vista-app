@@ -1,4 +1,4 @@
-const CACHE_NAME = "vista-pwa-v1";
+const CACHE_NAME = "vista-pwa-v2";
 const SHELL_ASSETS = [
   "./app.html",
   "./manifest.webmanifest",
