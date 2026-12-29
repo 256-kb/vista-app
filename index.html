@@ -2,10 +2,17 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Vista — Votre médiathèque cinéma locale, 4K &amp; DLNA</title>
   <meta name="description" content="Vista transforme votre PC Windows, disque externe ou serveur Linux Debian en médiathèque cinéma locale, avec Upscale 4K GPU, serveur DLNA Orange TV / Smart TV, jaquettes automatiques et mises à jour intégrées.">
-  <link rel="icon" type="image/png" href="logo.png">
+  <meta name="theme-color" content="#000000">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vista">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
   <style>
     :root {
       --bg: #000000;
@@ -842,6 +849,10 @@
           <button id="remoteConnectBtn" class="btn btn-white btn-sm" type="submit">Se connecter</button>
         </form>
         <div id="remoteConnectMsg" class="remote-msg">Activez l’accès à distance dans les Réglages de Vista pour obtenir votre code.</div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--hairline);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);">
+          <span>Sur iPhone ou Android ? Installez Vista sur l’écran d’accueil.</span>
+          <a href="./app.html" style="color:var(--cyan);font-weight:600;text-decoration:none;">Ouvrir l’app mobile →</a>
+        </div>
       </div>
     </section>
 
@@ -1229,10 +1240,13 @@
   </footer>
 
   <div id="remoteViewport" class="remote-viewport" aria-hidden="true">
-    <iframe id="remoteFrame" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>
+    <iframe id="remoteFrame" allow="fullscreen; autoplay; clipboard-write; encrypted-media; picture-in-picture" allowfullscreen></iframe>
   </div>
 
   <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
     const RELAY_URL = "https://vista-relay.nino-chevalier.workers.dev";
 
     async function connectByCode(rawCode) {
