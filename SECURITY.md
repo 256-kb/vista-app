@@ -4,20 +4,20 @@ Vista est conçu comme une médiathèque 100 % locale et privée, destinée auss
 
 ---
 
-## Principes de sécurité (`v1.3.6+`)
+## Principes de sécurité (`v1.3.7+`)
 
 ### 1. Authentification administrateur (`bcrypt`), jetons scopés & Anti-brute-force
 - **Assistant de premier démarrage** : sur les installations serveur Linux, Docker et NAS, Vista propose dès la première ouverture de définir un mot de passe administrateur (avec option explicite *Plus tard / réseau privé*).
-- **Pré-configuration Docker** : il est possible de définir un mot de passe initial via `VISTA_ADMIN_PASSWORD` (dans `.env` ou `docker-compose.yml`). Il est immédiatement haché en **`bcrypt`** dans `/data/config.json` (permissions strictes **`0600`**, lisible uniquement par son propriétaire) et n'est jamais exposé par l'API (`/api/config`).
+- **Pré-configuration Docker & permissions `0600`** : il est possible de définir un mot de passe initial via `VISTA_ADMIN_PASSWORD` (dans `.env` ou `docker-compose.yml`). Il est immédiatement haché en **`bcrypt`** dans `/data/config.json` et n'est jamais exposé par l'API (`/api/config`). Tous les fichiers de données (`config.json`, `vista.db`, `sources.json`, `vista.log`) sont créés et maintenus en **`0600`** (lisibles uniquement par leur propriétaire).
 - **Jetons signés HMAC-SHA256 à périmètre limité** :
   - `admin` : session complète pour l'interface web d'administration (cookie `HttpOnly`, `SameSite=None; Secure; Partitioned` en HTTPS/tunnel).
   - `client` : jeton restreint pour les clients Vista par IP, incapable d'escalader vers les routes d'administration.
   - `stream:<id>` : jeton temporaire (24 h) limité exclusivement au flux vidéo `/stream/<id>` (utilisé par *Copier le lien*).
-- **Anti-brute-force résistant à l'usurpation d'IP** : limitation stricte à **10 tentatives échouées par période de 5 minutes** (`HTTP 429`) sur la connexion et le changement de mot de passe. Les en-têtes `X-Forwarded-For` / `CF-Connecting-IP` / `X-Real-IP` sont **ignorés** sauf s'ils proviennent de `127.0.0.1`/`::1` ou d'un proxy explicitement déclaré via `VISTA_TRUSTED_PROXIES` (IP ou CIDR séparés par virgules).
+- **Anti-brute-force résistant à l'usurpation d'IP** : limitation stricte à **10 tentatives échouées par période de 5 minutes** (`HTTP 429`) sur la connexion et le changement de mot de passe. Les en-têtes `X-Forwarded-For` / `CF-Connecting-IP` / `X-Real-IP` sont **ignorés** sauf s'ils proviennent de `127.0.0.1`/`::1` ou d'un proxy explicitement déclaré via `VISTA_TRUSTED_PROXIES` (IP ou CIDR séparés par virgules), et `X-Forwarded-For` est lu **de droite à gauche** pour retenir la première adresse hors proxy déclaré.
 - **Accès distant protégé** : l'activation du tunnel distant (`POST /api/remote/start`) est **refusée (`HTTP 403`)** tant qu'aucun mot de passe administrateur n'est défini.
 
-### 2. Protection réseau, CORS/CSRF & DLNA strictement local
-- **CORS / Anti-CSRF** : l'API (`/api/*`) bloque les requêtes provenant de sites web externes malveillants (`Origin` limité à l'hôte local, au LAN privé, à `256kb.xyz` et aux tunnels `*.trycloudflare.com`).
+### 2. Protection réseau, CORS/CSRF, DNS rebinding & DLNA strictement local
+- **CORS / Anti-CSRF & Anti-DNS rebinding** : l'API (`/api/*`) bloque les requêtes provenant de sites web externes malveillants (`Origin` limité à l'hôte local, au LAN privé, à `256kb.xyz` et aux tunnels `*.trycloudflare.com`) ainsi que les en-têtes `Host` inconnus (protection DNS rebinding ; domaines personnalisés déclarables via `VISTA_ALLOWED_HOSTS`).
 - **DLNA limité au réseau local** : les routes UPnP/DLNA (`/dlna/*`) et les accès TV/décodeur ne sont autorisés que depuis une connexion directe sur le réseau local privé, jamais via un tunnel distant ou un reverse proxy.
 - **Zéro source tierce pré-embarquée & Privé par défaut** : aucun fichier `sources.json`, aucun indexeur ni aucune URL tierce n'est inclus dans les binaires, installateurs ou images Docker. L'accès des clients Vista par IP est désactivé par défaut (`VISTA_CLIENT_ACCESS=disabled`). Les clients réseau ne peuvent jamais installer ou modifier des sources de recherche (`.py`).
 - **Aucune télémétrie** : Vista ne collecte ni n'envoie aucune donnée personnelle ou liste de fichiers vers des serveurs tiers.

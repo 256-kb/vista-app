@@ -78,6 +78,10 @@ VISTA_DISABLE_TORRENTS=0
 VISTA_DISABLE_REMOTE=0
 # Proxies de confiance (IP ou CIDR separes par virgules, ex: 172.17.0.1) pour X-Forwarded-For
 VISTA_TRUSTED_PROXIES=
+# Domaines autorises supplementaires (anti-DNS rebinding, ex: vista.exemple.fr)
+VISTA_ALLOWED_HOSTS=
+# Adresse publique ou Tailscale utilisee par « Copier le lien » (ex: http://100.123.154.24:8080)
+VISTA_SHARE_URL=
 EOF
 else
   grep -q '^VISTA_ADMIN_PASSWORD=' "$STACK_DIR/.env" || printf '\nVISTA_ADMIN_PASSWORD=\n' >> "$STACK_DIR/.env"
@@ -85,6 +89,8 @@ else
   grep -q '^VISTA_DISABLE_TORRENTS=' "$STACK_DIR/.env" || printf 'VISTA_DISABLE_TORRENTS=0\n' >> "$STACK_DIR/.env"
   grep -q '^VISTA_DISABLE_REMOTE=' "$STACK_DIR/.env" || printf 'VISTA_DISABLE_REMOTE=0\n' >> "$STACK_DIR/.env"
   grep -q '^VISTA_TRUSTED_PROXIES=' "$STACK_DIR/.env" || printf 'VISTA_TRUSTED_PROXIES=\n' >> "$STACK_DIR/.env"
+  grep -q '^VISTA_ALLOWED_HOSTS=' "$STACK_DIR/.env" || printf 'VISTA_ALLOWED_HOSTS=\n' >> "$STACK_DIR/.env"
+  grep -q '^VISTA_SHARE_URL=' "$STACK_DIR/.env" || printf 'VISTA_SHARE_URL=\n' >> "$STACK_DIR/.env"
 fi
 
 set -a
@@ -242,6 +248,8 @@ services:
       - VISTA_DISABLE_TORRENTS=${VISTA_DISABLE_TORRENTS:-0}
       - VISTA_DISABLE_REMOTE=${VISTA_DISABLE_REMOTE:-0}
       - VISTA_TRUSTED_PROXIES=${VISTA_TRUSTED_PROXIES:-}
+      - VISTA_ALLOWED_HOSTS=${VISTA_ALLOWED_HOSTS:-}
+      - VISTA_SHARE_URL=${VISTA_SHARE_URL:-}
     volumes:
       - ${DATA_PATH:-$DEFAULT_DATA}:/data
       - ${MEDIA_PATH:-$DEFAULT_MEDIA}:/media
