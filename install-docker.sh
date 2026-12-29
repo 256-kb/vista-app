@@ -71,6 +71,8 @@ VISTA_TMDB_API_KEY=
 # Securite (recommande sur NAS / serveur reseau)
 # Mot de passe admin initial (hashe en bcrypt au 1er demarrage; sinon assistant web a la 1ere visite)
 VISTA_ADMIN_PASSWORD=
+# Mot de passe invite en lecture seule optionnel (permet uniquement de regarder les films)
+VISTA_GUEST_PASSWORD=
 # Acces des clients Vista par IP : disabled (defaut prive), read (lecture seule), readwrite
 VISTA_CLIENT_ACCESS=disabled
 # Couper completement BitTorrent/recherche ou l'acces distant (1 = desactive, 0 = actif)
@@ -85,6 +87,7 @@ VISTA_SHARE_URL=
 EOF
 else
   grep -q '^VISTA_ADMIN_PASSWORD=' "$STACK_DIR/.env" || printf '\nVISTA_ADMIN_PASSWORD=\n' >> "$STACK_DIR/.env"
+  grep -q '^VISTA_GUEST_PASSWORD=' "$STACK_DIR/.env" || printf 'VISTA_GUEST_PASSWORD=\n' >> "$STACK_DIR/.env"
   grep -q '^VISTA_CLIENT_ACCESS=' "$STACK_DIR/.env" || printf 'VISTA_CLIENT_ACCESS=disabled\n' >> "$STACK_DIR/.env"
   grep -q '^VISTA_DISABLE_TORRENTS=' "$STACK_DIR/.env" || printf 'VISTA_DISABLE_TORRENTS=0\n' >> "$STACK_DIR/.env"
   grep -q '^VISTA_DISABLE_REMOTE=' "$STACK_DIR/.env" || printf 'VISTA_DISABLE_REMOTE=0\n' >> "$STACK_DIR/.env"
@@ -244,6 +247,7 @@ services:
       - VISTA_DLNA_HOST=${VISTA_DLNA_HOST:-}
       - VISTA_TMDB_API_KEY=${VISTA_TMDB_API_KEY:-}
       - VISTA_ADMIN_PASSWORD=${VISTA_ADMIN_PASSWORD:-}
+      - VISTA_GUEST_PASSWORD=${VISTA_GUEST_PASSWORD:-}
       - VISTA_CLIENT_ACCESS=${VISTA_CLIENT_ACCESS:-disabled}
       - VISTA_DISABLE_TORRENTS=${VISTA_DISABLE_TORRENTS:-0}
       - VISTA_DISABLE_REMOTE=${VISTA_DISABLE_REMOTE:-0}
